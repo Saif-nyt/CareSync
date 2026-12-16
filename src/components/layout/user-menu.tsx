@@ -41,7 +41,13 @@ export function UserMenu() {
         <Link href="/login" className={buttonClasses({ variant: "ghost", size: "sm" })}>
           Sign in
         </Link>
-        <Link href="/register" className={buttonClasses({ variant: "primary", size: "sm" })}>
+        {/* Hidden on the narrowest screens: the guest CTA plus the logo does not
+            fit beside the menu button, and the mobile panel already offers both
+            actions. */}
+        <Link
+          href="/register"
+          className={buttonClasses({ variant: "primary", size: "sm", className: "hidden sm:inline-flex" })}
+        >
           Create account
         </Link>
       </div>
