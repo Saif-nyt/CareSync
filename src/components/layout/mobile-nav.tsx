@@ -1,0 +1,157 @@
+"use client";
+
+import { ArrowRight, LogOut, Menu as MenuIcon, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClasses } from "@/components/ui/button";
+import { useComingSoon, useSignOut } from "@/hooks/use-sign-out";
+import { primaryNav } from "@/data/site";
+import { ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
+import { useAuth } from "@/lib/session";
+import { cn } from "@/lib/utils";
+
+/**
+ * Mobile navigation panel.
+ *
+ * Closes itself whenever the route changes — required because Cache Components
+ * keeps the previous route mounted (React `<Activity>`), so panel state would
+ * otherwise survive a navigation and reappear on the way back.
+ */
+export function MobileNav() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const { user, isPending } = useAuth();
+  const { signOut, isPending: isSigningOut } = useSignOut();
+  const comingSoon = useComingSoon();
+
+  // Close the panel when the route changes. Cache Components keeps the previous
+  // route mounted (React `<Activity>`), so panel state would otherwise survive a
+  // navigation and reappear on the way back. Adjusting state during render is
+  // React's recommended pattern for resetting derived state.
+  const [renderedPathname, setRenderedPathname] = useState(pathname);
+
+  if (pathname !== renderedPathname) {
+    setRenderedPathname(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const role = user?.role ?? "USER";
+  const verification = user?.verificationStatus ? VERIFICATION_COPY[user.verificationStatus] : null;
+
+  return (
+    <div className="lg:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls="mobile-nav-panel"
+        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+        className="grid size-10 place-items-center rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+      >
+        {open ? <X className="size-5" aria-hidden="true" /> : <MenuIcon className="size-5" aria-hidden="true" />}
+      </button>
+
+      {open ? (
+        <div
+          id="mobile-nav-panel"
+          className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface p-4 shadow-popover animate-scale-in"
+        >
+          <nav aria-label="Primary" className="flex flex-col">
+            {primaryNav.map((link) =>
+              link.available ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <button
+                  key={link.href}
+                  type="button"
+                  aria-disabled="true"
+                  onClick={() => comingSoon(link.label)}
+                  className="flex items-center justify-between rounded-md px-3 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-muted"
+                >
+                  {link.label}
+                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-ink-600 dark:bg-ink-800 dark:text-ink-300">
+                    Soon
+                  </span>
+                </button>
+              ),
+            )}
+          </nav>
+
+          <div className="my-3 h-px bg-border" />
+
+          {isPending ? (
+            <div className="px-3 py-2 text-sm text-muted-foreground">Checking your session…</div>
+          ) : user ? (
+            <div className="flex flex-col gap-3 px-3 py-2">
+              <div className="flex items-center gap-3">
+                <Avatar name={user.name} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{user.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                <Badge tone={role === "ADMIN" ? "neutral" : role === "OPERATOR" ? "accent" : "primary"}>
+                  {ROLE_LABELS[role]}
+                </Badge>
+                {verification && verification.tone !== "neutral" ? (
+                  <Badge tone={verification.tone}>{verification.label}</Badge>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => comingSoon("The dashboard")}
+                className={cn(buttonClasses({ variant: "outline", size: "sm" }), "w-full justify-between")}
+              >
+                Open dashboard
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                disabled={isSigningOut}
+                className={cn(buttonClasses({ variant: "ghost", size: "sm" }), "w-full justify-start text-danger-700 dark:text-danger-400")}
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                {isSigningOut ? "Signing out…" : "Sign out"}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2 px-3 py-2">
+              <Link href="/login" className={cn(buttonClasses({ variant: "outline", size: "md" }), "w-full")}>
+                Sign in
+              </Link>
+              <Link href="/register" className={cn(buttonClasses({ variant: "primary", size: "md" }), "w-full")}>
+                Create account
+              </Link>
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
