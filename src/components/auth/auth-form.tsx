@@ -36,6 +36,14 @@ export function validatePassword(password: string): string | undefined {
   return undefined;
 }
 
+/** Only same-origin paths are accepted as a post-auth destination. */
+function safeNextPath(): string | null {
+  if (typeof window === "undefined") return null;
+  const next = new URLSearchParams(window.location.search).get("next");
+  if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
+  return next;
+}
+
 function validateEmail(email: string): string | undefined {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
     ? undefined
@@ -150,7 +158,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
             : "Your operator account is created and awaiting verification.",
       });
 
-      router.push("/");
+      router.push(safeNextPath() ?? "/");
       router.refresh();
       return;
     }
@@ -173,7 +181,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
     }
 
     toast({ tone: "success", title: "Signed in", description: "Welcome back to CareSync." });
-    router.push("/");
+    router.push(safeNextPath() ?? "/");
     router.refresh();
   }
 
