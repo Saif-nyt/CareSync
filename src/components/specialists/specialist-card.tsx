@@ -6,20 +6,19 @@ import { ModeBadges, VerificationBadge } from "@/components/specialists/verifica
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { InteractiveCard } from "@/components/ui/card";
-import type { Specialist } from "@/data/types";
+import type { DoctorSummary } from "@/lib/api";
 import { formatFee } from "@/lib/format";
 
 export interface SpecialistCardProps {
-  specialist: Specialist;
-  /** `compact` is used in the featured rail on the homepage. */
+  specialist: DoctorSummary;
   variant?: "default" | "compact";
 }
 
 /**
- * Specialist summary card.
+ * Specialist summary card, fed by `GET /api/doctors/search`.
  *
- * The whole card is not a link: the profile link is scoped to the name so the
- * card's own action (Book) stays independently reachable by keyboard.
+ * The name is the only link target so the card's action stays independently
+ * reachable by keyboard.
  */
 export function SpecialistCard({ specialist, variant = "default" }: SpecialistCardProps) {
   const isCompact = variant === "compact";
@@ -33,7 +32,7 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold leading-snug tracking-tight">
               <Link
-                href={`/specialists/${specialist.slug}`}
+                href={`/specialists/${specialist._id}`}
                 className="rounded underline-offset-4 hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:hover:text-primary-300"
               >
                 {specialist.name}
@@ -42,12 +41,16 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
             <p className="mt-0.5 text-sm text-muted-foreground">{specialist.headline}</p>
 
             <div className="mt-2">
-              <StarRating value={specialist.rating} count={specialist.reviewCount} />
+              {specialist.ratingCount > 0 ? (
+                <StarRating value={specialist.ratingAvg} count={specialist.ratingCount} />
+              ) : (
+                <span className="text-xs text-muted-foreground">No patient reviews yet</span>
+              )}
             </div>
           </div>
 
           <div className="shrink-0">
-            <VerificationBadge verified={specialist.verified} />
+            <VerificationBadge verified={specialist.verificationStatus === "VERIFIED"} />
           </div>
         </div>
 
@@ -61,7 +64,7 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
             <MapPin className="size-4 shrink-0 text-ink-400" aria-hidden="true" />
             <dt className="sr-only">Location</dt>
             <dd className="truncate">
-              {specialist.area}, {specialist.city}
+              {specialist.area || specialist.city}, {specialist.city}
             </dd>
           </div>
         </dl>
@@ -79,16 +82,20 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-border px-5 py-4">
         <div>
           <p className="text-xs text-muted-foreground">Consultation fee</p>
-          <p className="text-base font-semibold tracking-tight">{formatFee(specialist.feeBdt)}</p>
+          <p className="text-base font-semibold tracking-tight">{formatFee(specialist.consultationFee)}</p>
         </div>
 
         <div className="flex flex-col items-end gap-1.5">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-700 dark:text-success-500">
-            <CalendarClock className="size-3.5" aria-hidden="true" />
-            {specialist.nextAvailable}
-          </span>
+          {specialist.ratingCount > 0 ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-700 dark:text-success-500">
+              <CalendarClock className="size-3.5" aria-hidden="true" />
+              {specialist.ratingCount} reviews
+            </span>
+          ) : (
+            <span className="text-xs text-muted-foreground">Newly listed</span>
+          )}
           <Link
-            href={`/specialists/${specialist.slug}`}
+            href={`/specialists/${specialist._id}`}
             className={buttonClasses({ variant: "primary", size: "sm" })}
           >
             View &amp; book

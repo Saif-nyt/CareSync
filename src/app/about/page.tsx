@@ -1,7 +1,6 @@
-import { Building2, CheckCircle2, HeartHandshake, ShieldCheck, Target } from "lucide-react";
+import { HeartHandshake, ShieldCheck, Target } from "lucide-react";
 import Link from "next/link";
 
-import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { Container, Section, SectionHeading } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -9,26 +8,8 @@ import { PageHeader } from "@/components/ui/page-header";
 export const metadata = {
   title: "About us",
   description:
-    "CareSync's vision, mission, clinical advisory team and the standards every listed practitioner is held to.",
+    "CareSync's mission, vision and the clinical standards every listed practitioner is held to.",
 };
-
-const advisoryTeam = [
-  {
-    name: "Prof. Kamrul Ahsan",
-    role: "Clinical Advisor — Cardiovascular Medicine",
-    detail: "MBBS, FCPS, MD. 24 years in interventional cardiology; reviews cardiology listings and escalation policy.",
-  },
-  {
-    name: "Dr. Shirin Sultana",
-    role: "Clinical Advisor — Paediatrics",
-    detail: "MBBS, FCPS. 18 years in paediatric care; advises on child-safety copy and consent guidance for minors.",
-  },
-  {
-    name: "Dr. Nazmul Karim",
-    role: "Clinical Advisor — Internal Medicine",
-    detail: "MBBS, MRCP (UK). Leads the credential-review checklist applied to every new practitioner.",
-  },
-];
 
 const standards = [
   {
@@ -47,15 +28,6 @@ const standards = [
     title: "Records you control",
     body: "Consultation notes, prescriptions and appointment history are visible only to you and the practitioner who treated you. Clinics see scheduling, not clinical content.",
   },
-];
-
-const partners = [
-  { name: "CareSync Heart Institute", city: "Gulshan, Dhaka", focus: "Cardiology & cardiac imaging" },
-  { name: "CareSync Neuro Centre", city: "Dhanmondi, Dhaka", focus: "Neurology & paediatric neurology" },
-  { name: "CareSync Children's Clinic", city: "Uttara, Dhaka", focus: "Paediatrics & neonatology" },
-  { name: "CareSync Bone & Joint Centre", city: "Bashundhara, Dhaka", focus: "Orthopaedics & rehabilitation" },
-  { name: "CareSync Diagnostic & Consultation Centre", city: "Mirpur, Dhaka", focus: "Internal medicine & diagnostics" },
-  { name: "CareSync Cardiac Centre", city: "Chattogram", focus: "Electrophysiology & rhythm care" },
 ];
 
 export default function AboutPage() {
@@ -113,57 +85,6 @@ export default function AboutPage() {
                   {standard.title}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{standard.body}</p>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
-      <Section>
-        <Container>
-          <SectionHeading
-            eyebrow="Clinical advisory team"
-            title="Practitioners who review the platform"
-            description="Our advisory group sets the credential-review checklist and advises on patient-safety copy."
-          />
-
-          <ul className="mt-10 grid gap-5 lg:grid-cols-3">
-            {advisoryTeam.map((member) => (
-              <li key={member.name} className="rounded-lg border border-border bg-surface p-5 shadow-card">
-                <div className="flex items-center gap-3">
-                  <Avatar name={member.name} size="lg" />
-                  <div className="min-w-0">
-                    <h3 className="text-base font-semibold tracking-tight">{member.name}</h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{member.role}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{member.detail}</p>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
-      <Section id="partners" className="border-y border-border bg-surface-muted">
-        <Container>
-          <SectionHeading
-            eyebrow="Partner medical centres"
-            title="Clinics in the CareSync network"
-            description="Consultations take place at these partner facilities or online, depending on the practitioner's availability."
-          />
-
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {partners.map((partner) => (
-              <li key={partner.name} className="rounded-lg border border-border bg-surface p-5 shadow-card">
-                <span className="grid size-10 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
-                  <Building2 className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-3.5 text-sm font-semibold tracking-tight">{partner.name}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{partner.city}</p>
-                <p className="mt-2.5 flex items-start gap-1.5 text-xs text-muted-foreground">
-                  <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success-600" aria-hidden="true" />
-                  {partner.focus}
-                </p>
               </li>
             ))}
           </ul>

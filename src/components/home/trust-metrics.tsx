@@ -1,84 +1,69 @@
-import { Clock, Info, ShieldCheck, Star, Video } from "lucide-react";
+import { CalendarCheck, FileLock2, ShieldCheck, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { Container, Section, SectionHeading } from "@/components/ui/container";
-import { testimonials, trustMetrics, trustMetricsAreIllustrative } from "@/data/testimonials";
-import { StarRating } from "@/components/common/star-rating";
 
-const metricIcons: Record<string, LucideIcon> = { Video, Star, ShieldCheck, Clock };
+interface Commitment {
+  icon: LucideIcon;
+  title: string;
+  detail: string;
+}
 
 /**
- * Trust metrics and patient feedback.
+ * Commitments the platform actually enforces on the server.
  *
- * `BR-41` requires that platform statistics are either measured or clearly
- * labelled as illustrative. Until booking data exists they are labelled — no
- * figure on this page is presented as measured.
+ * There are no invented statistics or testimonials here: every claim below
+ * describes a rule the API applies to listings, availability, fees or records.
  */
+const commitments: Commitment[] = [
+  {
+    icon: ShieldCheck,
+    title: "Credentials reviewed before listing",
+    detail:
+      "Practitioner profiles stay hidden from search and cannot receive bookings until an administrator approves their licence and qualifications.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Availability is real",
+    detail:
+      "Every slot is published by the treating practitioner. A booked slot is held for exactly one patient, and a cancelled appointment frees it again.",
+  },
+  {
+    icon: Wallet,
+    title: "No hidden charges",
+    detail:
+      "Consultation fees are set on the practitioner profile and shown before you request a slot. Online payment is not enabled yet — nothing is charged on CareSync.",
+  },
+  {
+    icon: FileLock2,
+    title: "Clinical records stay private",
+    detail:
+      "Consultation notes and prescriptions are visible only to you and the practitioner who treated you. Clinic accounts manage scheduling, not clinical content.",
+  },
+];
+
 export function TrustSection() {
   return (
-    <Section id="testimonials" className="border-y border-border bg-surface-muted">
+    <Section id="trust" className="border-y border-border bg-surface-muted">
       <Container>
         <SectionHeading
-          eyebrow="Trust &amp; feedback"
-          title="Care patients can verify before they commit"
-          description="Verification is the product, not a badge. Every listed practitioner has had their licence and qualifications reviewed."
+          eyebrow="Trust &amp; safety"
+          title="Built on verification, not promises"
+          description="These are the rules CareSync enforces in software — not marketing claims or placeholder statistics."
           align="center"
         />
 
-        <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {trustMetrics.map((metric) => {
-            const Icon = metricIcons[metric.icon] ?? Star;
-
-            return (
-              <div
-                key={metric.label}
-                className="rounded-lg border border-border bg-surface p-5 shadow-card"
-              >
-                <span className="grid size-10 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <dd className="mt-4 text-3xl font-semibold tracking-tight">{metric.value}</dd>
-                <dt className="mt-1 text-sm font-medium">{metric.label}</dt>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{metric.hint}</p>
-              </div>
-            );
-          })}
-        </dl>
-
-        {trustMetricsAreIllustrative ? (
-          <p className="mt-5 flex items-start justify-center gap-2 text-xs text-muted-foreground">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <span>
-              These figures are illustrative while CareSync is in preview. Live platform metrics will replace
-              them once booking data exists — no figure here is presented as a measured statistic.
-            </span>
-          </p>
-        ) : null}
-
-        <div className="mt-12">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            What patients say
-          </h3>
-
-          <ul className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {testimonials.slice(0, 3).map((testimonial) => (
-              <li key={testimonial.id}>
-                <figure className="flex h-full flex-col rounded-lg border border-border bg-surface p-5 shadow-card">
-                  <StarRating value={testimonial.rating} />
-                  <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-foreground">
-                    “{testimonial.quote}”
-                  </blockquote>
-                  <figcaption className="mt-5 border-t border-border pt-4">
-                    <span className="block text-sm font-semibold">{testimonial.authorName}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {testimonial.authorContext}
-                    </span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {commitments.map(({ icon: Icon, title, detail }) => (
+            <li key={title} className="rounded-lg border border-border bg-surface p-5 shadow-card">
+              <span className="grid size-10 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-base font-semibold tracking-tight">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+            </li>
+          ))}
+        </ul>
       </Container>
     </Section>
   );

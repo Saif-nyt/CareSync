@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/common/logo";
 import { NavLinks } from "@/components/layout/nav-links";
@@ -25,11 +27,15 @@ export function SiteHeader() {
         <Container className="flex h-16 items-center justify-between gap-4">
           <Logo />
 
-          <NavLinks />
+          <Suspense fallback={<div className="hidden lg:block" aria-hidden="true" />}>
+            <NavLinks />
+          </Suspense>
 
           <div className="flex items-center gap-2">
             <UserMenu />
-            <MobileNav />
+            <Suspense fallback={<div className="size-10 lg:hidden" aria-hidden="true" />}>
+              <MobileNav />
+            </Suspense>
           </div>
         </Container>
       </div>

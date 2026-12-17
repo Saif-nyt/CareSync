@@ -1,16 +1,15 @@
 "use client";
 
-import { CalendarDays, CheckCircle2, Clock, Loader2, Video, Building2 } from "lucide-react";
+import { CalendarDays, Clock, Loader2, Video, Building2 } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useToast } from "@/components/providers/toast-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   ApiError,
-  type Appointment,
   type ConsultationMode,
   type Slot,
 } from "@/lib/api";
@@ -26,7 +25,11 @@ interface BookingPanelProps {
 }
 
 function dayKey(iso: string): string {
-  return new Date(iso).toISOString().slice(0, 10);
+  const date = new Date(iso);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function dayLabel(iso: string): string {
@@ -60,6 +63,8 @@ export function BookingPanel({
   defaultMode = "ONLINE",
 }: BookingPanelProps) {
   const { toast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [slots, setSlots] = useState<Slot[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +76,6 @@ export function BookingPanel({
   const [reason, setReason] = useState("");
   const [step, setStep] = useState<"select" | "review">("select");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [booked, setBooked] = useState<Appointment | null>(null);
 
   /**
    * Fetches availability. Deliberately does not set loading state synchronously
@@ -117,13 +121,6 @@ export function BookingPanel({
   const daySlots = days.find(([key]) => key === activeDay)?.[1] ?? [];
   const selectedSlot = daySlots.find((slot) => slot._id === selectedSlotId) ?? null;
 
-  function reset() {
-    setStep("select");
-    setSelectedSlotId(null);
-    setReason("");
-    setBooked(null);
-  }
-
   async function confirm() {
     if (!selectedSlot) return;
 
@@ -135,13 +132,12 @@ export function BookingPanel({
         reason: reason.trim() || undefined,
       });
 
-      setBooked(appointment);
       toast({
         tone: "success",
         title: "Appointment requested",
         description: `${doctorName} · ${timeLabel(appointment.scheduledAt)} on ${dayLabel(appointment.scheduledAt)}.`,
       });
-      await refresh();
+      router.push(`/dashboard/patient/appointments/${appointment._id}`);
     } catch (error) {
       if (error instanceof ApiError && error.isConflict) {
         toast({
@@ -168,62 +164,6 @@ export function BookingPanel({
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  /* -------------------------------------------------------------- confirmed */
-  if (booked) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-start gap-3 rounded-lg border border-success-500/40 bg-success-50 p-4 dark:bg-success-700/10">
-          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success-600" aria-hidden="true" />
-          <div>
-            <p className="text-sm font-semibold text-success-700 dark:text-success-100">
-              Appointment requested
-            </p>
-            <p className="mt-1 text-sm text-success-700/90 dark:text-success-100/90">
-              Awaiting confirmation from {doctorName}. You can follow the status from your dashboard.
-            </p>
-          </div>
-        </div>
-
-        <dl className="grid gap-2 rounded-lg bg-surface-muted p-4 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">When</dt>
-            <dd className="font-medium">
-              {dayLabel(booked.scheduledAt)}, {timeLabel(booked.scheduledAt)}
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Mode</dt>
-            <dd className="font-medium">{booked.mode === "ONLINE" ? "Online video" : "In person"}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Fee</dt>
-            <dd className="font-medium">{formatFee(booked.fee)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Status</dt>
-            <dd>
-              <Badge tone="warning">Pending</Badge>
-            </dd>
-          </div>
-        </dl>
-
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          Payment is not enabled on CareSync yet, so nothing has been charged. Fees are settled directly
-          with the practitioner or clinic.
-        </p>
-
-        <div className="flex flex-col gap-2">
-          <Link href="/dashboard/patient" className={buttonClasses({ size: "md", className: "w-full" })}>
-            Go to my appointments
-          </Link>
-          <Button variant="ghost" onClick={reset} className="w-full">
-            Book another slot
-          </Button>
-        </div>
-      </div>
-    );
   }
 
   /* ---------------------------------------------------------------- loading */
@@ -441,11 +381,14 @@ export function BookingPanel({
         </Button>
       ) : (
         <div className="flex flex-col gap-2">
-          <Link href="/login" className={buttonClasses({ size: "lg", className: "w-full" })}>
+          <Link
+            href={`/login?next=${encodeURIComponent(pathname)}`}
+            className={buttonClasses({ size: "lg", className: "w-full" })}
+          >
             Sign in to book
           </Link>
           <Link
-            href="/register"
+            href={`/register?next=${encodeURIComponent(pathname)}`}
             className={buttonClasses({ variant: "outline", size: "md", className: "w-full" })}
           >
             Create an account

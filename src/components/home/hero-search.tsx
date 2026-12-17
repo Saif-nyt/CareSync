@@ -2,7 +2,6 @@ import { MapPin, Search } from "lucide-react";
 
 import { buttonClasses } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
-import { departments } from "@/data/departments";
 
 /**
  * Specialist lookup.
@@ -12,7 +11,7 @@ import { departments } from "@/data/departments";
  * search usable for keyboard and assistive-technology users without extra
  * client JavaScript.
  */
-export function HeroSearch() {
+export function HeroSearch({ departments }: { departments: Array<{ slug: string; name: string }> }) {
   return (
     <form action="/specialists" method="get" role="search" className="mt-7 w-full max-w-3xl">
       <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-2 shadow-card sm:flex-row sm:items-center">

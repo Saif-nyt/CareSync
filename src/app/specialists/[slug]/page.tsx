@@ -1,38 +1,47 @@
-import { Briefcase, CalendarClock, GraduationCap, Languages, MapPin, Stethoscope } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  CalendarClock,
+  GraduationCap,
+  Languages,
+  MapPin,
+  Stethoscope,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { BookingPanelWithAuth } from "@/components/booking/booking-panel-with-auth";
 import { StarRating } from "@/components/common/star-rating";
+import { SaveSpecialistButton } from "@/components/specialists/save-specialist-button";
 import { ModeBadges, VerificationBadge } from "@/components/specialists/verification-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getDepartmentBySlug } from "@/data/departments";
-import { getSpecialistBySlug, specialists } from "@/data/specialists";
+import type { Department, DoctorSummary, Review } from "@/lib/api";
 import { formatFee } from "@/lib/format";
+import { serverGet } from "@/lib/server-api";
 
 interface SpecialistPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: SpecialistPageProps) {
-  const { slug } = await params;
-  const specialist = getSpecialistBySlug(slug);
-
-  if (!specialist) return { title: "Specialist not found" };
-
-  return {
-    title: `${specialist.name} — ${specialist.headline}`,
-    description: specialist.bio,
-  };
+interface PublicDoctor extends DoctorSummary {
+  clinicName?: string | null;
 }
 
-export function generateStaticParams() {
-  return specialists.map((specialist) => ({ slug: specialist.slug }));
+export async function generateMetadata({ params }: SpecialistPageProps) {
+  const { slug } = await params;
+  const doctor = await serverGet<PublicDoctor>(`/api/doctors/${encodeURIComponent(slug)}`);
+
+  if (!doctor) return { title: "Specialist not found" };
+
+  return {
+    title: `${doctor.name} — ${doctor.headline}`,
+    description: doctor.bio,
+  };
 }
 
 export default function SpecialistPage({ params }: SpecialistPageProps) {
@@ -46,7 +55,7 @@ export default function SpecialistPage({ params }: SpecialistPageProps) {
 /**
  * Detail skeleton.
  *
- * `await params` must sit inside a Suspense boundary so the static shell can be
+ * `await params` sits inside a Suspense boundary so the static shell can be
  * served immediately and the profile streams in (Next.js instant navigation).
  */
 function DetailSkeleton() {
@@ -74,21 +83,32 @@ function DetailSkeleton() {
 
 async function SpecialistDetail({ params }: SpecialistPageProps) {
   const { slug } = await params;
-  const specialist = getSpecialistBySlug(slug);
 
-  if (!specialist) {
+  const [doctor, departments, reviews] = await Promise.all([
+    serverGet<PublicDoctor>(`/api/doctors/${encodeURIComponent(slug)}`),
+    serverGet<{ items: Department[] }>("/api/departments"),
+    serverGet<{ items: Review[] }>(`/api/reviews/doctor/${encodeURIComponent(slug)}`),
+  ]);
+
+  if (!doctor) {
     notFound();
   }
 
-  const department = getDepartmentBySlug(specialist.departmentSlug);
+  const department = departments?.items.find((item) => item.slug === doctor.departmentSlug) ?? null;
+  const reviewItems = reviews?.items ?? [];
 
   const facts = [
-    { icon: Stethoscope, label: "Specialty", value: specialist.specialty },
-    { icon: Briefcase, label: "Experience", value: `${specialist.experienceYears} years` },
-    { icon: MapPin, label: "Location", value: `${specialist.area}, ${specialist.city}` },
-    { icon: GraduationCap, label: "Qualifications", value: specialist.qualifications.join(", ") },
-    { icon: Languages, label: "Languages", value: specialist.languages.join(", ") },
+    { icon: Stethoscope, label: "Specialty", value: doctor.specialty },
+    { icon: Briefcase, label: "Experience", value: `${doctor.experienceYears} years` },
+    { icon: MapPin, label: "Location", value: `${doctor.area}, ${doctor.city}` },
+    { icon: GraduationCap, label: "Qualifications", value: doctor.qualifications.join(", ") },
+    { icon: Languages, label: "Languages", value: doctor.languages.join(", ") },
+    ...(doctor.clinicName
+      ? [{ icon: Building2, label: "Clinic affiliation", value: doctor.clinicName }]
+      : []),
   ];
+
+  const defaultMode = doctor.modes.includes("ONLINE") ? "ONLINE" : doctor.modes[0] ?? "ONLINE";
 
   return (
     <>
@@ -103,29 +123,36 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/specialists" className="underline-offset-4 hover:text-foreground hover:underline">
+                <Link
+                  href="/specialists"
+                  className="underline-offset-4 hover:text-foreground hover:underline"
+                >
                   Specialists
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
-              <li className="font-medium text-foreground">{specialist.name}</li>
+              <li className="font-medium text-foreground">{doctor.name}</li>
             </ol>
           </nav>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <Avatar name={specialist.name} size="lg" className="size-20 text-2xl" />
+            <Avatar name={doctor.name} size="lg" className="size-20 text-2xl" />
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{specialist.name}</h1>
-                <VerificationBadge verified={specialist.verified} />
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{doctor.name}</h1>
+                <VerificationBadge verified={doctor.verificationStatus === "VERIFIED"} />
               </div>
 
-              <p className="mt-1.5 text-base text-muted-foreground">{specialist.headline}</p>
+              <p className="mt-1.5 text-base text-muted-foreground">{doctor.headline}</p>
 
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                <StarRating value={specialist.rating} count={specialist.reviewCount} size="md" />
-                <ModeBadges modes={specialist.modes} />
+                {doctor.ratingCount > 0 ? (
+                  <StarRating value={doctor.ratingAvg} count={doctor.ratingCount} size="md" />
+                ) : (
+                  <span className="text-sm text-muted-foreground">No patient reviews yet</span>
+                )}
+                <ModeBadges modes={doctor.modes} />
                 {department ? (
                   <Link
                     href={{ pathname: "/specialists", query: { department: department.slug } }}
@@ -134,10 +161,6 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                     <Badge tone="primary">{department.name}</Badge>
                   </Link>
                 ) : null}
-                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-success-700 dark:text-success-500">
-                  <CalendarClock className="size-4" aria-hidden="true" />
-                  {specialist.nextAvailable}
-                </span>
               </div>
             </div>
           </div>
@@ -147,12 +170,14 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
       <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_20rem] sm:py-14">
         <div className="flex flex-col gap-8">
           <section>
-            <h2 className="text-xl font-semibold tracking-tight">About {specialist.name}</h2>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">{specialist.bio}</p>
+            <h2 className="text-xl font-semibold tracking-tight">About {doctor.name}</h2>
+            <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted-foreground">
+              {doctor.bio}
+            </p>
             <p className="mt-3 text-base leading-relaxed text-muted-foreground">
               Consultations are available in{" "}
-              {specialist.modes.map((mode) => (mode === "ONLINE" ? "online video" : "person")).join(" and ")}{" "}
-              at {specialist.practice}.
+              {doctor.modes.map((mode) => (mode === "ONLINE" ? "online video" : "person")).join(" and ")}
+              {doctor.clinicName ? ` at ${doctor.clinicName}` : ""} in {doctor.area}, {doctor.city}.
             </p>
           </section>
 
@@ -171,11 +196,11 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
             </dl>
           </section>
 
-          <section>
-            <h2 className="text-xl font-semibold tracking-tight">
-              {department ? `Commonly treated in ${department.name}` : "Commonly treated"}
-            </h2>
-            {department ? (
+          {department && department.conditions.length > 0 ? (
+            <section>
+              <h2 className="text-xl font-semibold tracking-tight">
+                Commonly treated in {department.name}
+              </h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {department.conditions.map((condition) => (
                   <li key={condition}>
@@ -183,11 +208,54 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                   </li>
                 ))}
               </ul>
-            ) : null}
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              This list describes the conditions most often seen by practitioners in this department. It is
-              not a diagnosis and does not replace an in-person assessment.
-            </p>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                This list describes the conditions most often seen by practitioners in this department. It is
+                not a diagnosis and does not replace an in-person assessment.
+              </p>
+            </section>
+          ) : null}
+
+          <section>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-xl font-semibold tracking-tight">Patient reviews</h2>
+              {reviewItems.length > 0 ? (
+                <span className="text-sm text-muted-foreground">
+                  {reviewItems.length} {reviewItems.length === 1 ? "review" : "reviews"}
+                </span>
+              ) : null}
+            </div>
+
+            {reviewItems.length === 0 ? (
+              <p className="mt-3 rounded-lg border border-dashed border-border-strong bg-surface-muted p-5 text-sm text-muted-foreground">
+                No patient reviews have been submitted for {doctor.name} yet. Reviews can only be left after
+                a completed consultation.
+              </p>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-4">
+                {reviewItems.map((review) => (
+                  <li key={review._id} className="rounded-lg border border-border bg-surface p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <StarRating value={review.rating} />
+                      <span className="text-xs text-muted-foreground">
+                        {new Date(review.createdAt).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed">{review.comment}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">— {review.patientName}</p>
+                    {review.doctorReply ? (
+                      <p className="mt-3 rounded-md bg-surface-muted p-3 text-sm text-muted-foreground">
+                        <span className="font-medium text-foreground">Reply from {doctor.name}: </span>
+                        {review.doctorReply}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
 
@@ -195,44 +263,41 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Book a consultation</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                {specialist.nextAvailable} · {specialist.modes.includes("ONLINE") ? "online" : "in person"}
+              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <CalendarClock className="size-4 text-primary-600" aria-hidden="true" />
+                Live availability
               </p>
             </CardHeader>
 
             <CardContent className="flex flex-col gap-4">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted-foreground">Consultation fee</span>
-                <span className="text-xl font-semibold tracking-tight">{formatFee(specialist.feeBdt)}</span>
+                <span className="text-xl font-semibold tracking-tight">
+                  {formatFee(doctor.consultationFee)}
+                </span>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-border pt-4">
-                <Link
-                  href="/register"
-                  className={buttonClasses({ size: "lg", className: "w-full" })}
-                >
-                  Create an account to book
-                </Link>
-                <Link
-                  href="/login"
-                  className={buttonClasses({ variant: "outline", size: "md", className: "w-full" })}
-                >
-                  Sign in
-                </Link>
+              <div className="border-t border-border pt-4">
+                <BookingPanelWithAuth
+                  doctorId={doctor._id}
+                  doctorName={doctor.name}
+                  defaultMode={defaultMode}
+                />
               </div>
+
+              <SaveSpecialistButton doctorId={doctor._id} />
 
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Slot selection and confirmation arrive with the appointment module. Online card payment is not
-                enabled yet — fees are settled at the visit or through the clinic.
+                Online card payment is not enabled yet — fees are settled at the visit or through the clinic.
               </p>
             </CardContent>
           </Card>
 
           <div className="mt-4 rounded-lg border border-border bg-surface-muted p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">Practice</p>
-            <p className="mt-2 text-sm font-medium">{specialist.practice}</p>
+            <p className="mt-2 text-sm font-medium">{doctor.clinicName || "Independent practice"}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {specialist.area}, {specialist.city}
+              {doctor.area}, {doctor.city}
             </p>
           </div>
         </aside>

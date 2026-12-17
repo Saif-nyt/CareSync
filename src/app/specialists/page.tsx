@@ -4,7 +4,8 @@ import { SpecialistsBrowser } from "@/components/specialists/specialists-browser
 import { Container } from "@/components/ui/container";
 import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getBookableSpecialists } from "@/data/specialists";
+import type { Department } from "@/lib/api";
+import { serverGet } from "@/lib/server-api";
 
 export const metadata = {
   title: "Find specialists",
@@ -25,16 +26,24 @@ function BrowserSkeleton() {
   );
 }
 
+async function SpecialistsCatalog() {
+  const departments = await serverGet<{ items: Department[] }>("/api/departments");
+
+  return (
+    <Suspense fallback={<BrowserSkeleton />}>
+      <SpecialistsBrowser departments={departments?.items ?? []} />
+    </Suspense>
+  );
+}
+
 /**
  * Specialist catalogue.
  *
- * Only verified practitioners are listed (business rule BR-38). The filter UI
- * reads its initial state from the query string, which is why the interactive
- * part sits inside a Suspense boundary.
+ * Only verified practitioners are returned by `GET /api/doctors/search`
+ * (business rule BR-38). Department options come from `GET /api/departments`,
+ * and the interactive browser reads its initial filters from the query string.
  */
 export default function SpecialistsPage() {
-  const bookable = getBookableSpecialists();
-
   return (
     <>
       <PageHeader
@@ -45,7 +54,7 @@ export default function SpecialistsPage() {
 
       <Container className="py-10 sm:py-14">
         <Suspense fallback={<BrowserSkeleton />}>
-          <SpecialistsBrowser specialists={bookable} />
+          <SpecialistsCatalog />
         </Suspense>
       </Container>
     </>

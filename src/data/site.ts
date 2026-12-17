@@ -16,7 +16,6 @@ export const primaryNav: NavLink[] = [
   { label: "Find Specialists", href: "/specialists", available: true },
   { label: "Clinics & Departments", href: "/departments", available: true },
   { label: "How It Works", href: "/#how-it-works", available: true },
-  { label: "AI Health Assistant", href: "/assistant", available: false },
 ];
 
 export const footerNav: { title: string; links: NavLink[] }[] = [
@@ -26,7 +25,6 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       { label: "Find a specialist", href: "/specialists", available: true },
       { label: "Browse departments", href: "/departments", available: true },
       { label: "How CareSync works", href: "/#how-it-works", available: true },
-      { label: "Patient reviews", href: "/#testimonials", available: true },
     ],
   },
   {
@@ -35,7 +33,6 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
       { label: "About us", href: "/about", available: true },
       { label: "Contact & support", href: "/contact", available: true },
       { label: "Clinical standards", href: "/about#standards", available: true },
-      { label: "Partner medical centres", href: "/about#partners", available: true },
     ],
   },
   {

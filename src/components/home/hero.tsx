@@ -1,24 +1,27 @@
-import { BadgeCheck, CalendarCheck, ShieldCheck, Video } from "lucide-react";
+import { CalendarDays, MousePointerClick, Search, ShieldCheck, Stethoscope } from "lucide-react";
+import { Suspense } from "react";
 
-import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Container } from "@/components/ui/container";
-import { StarRating } from "@/components/common/star-rating";
 import { HeroSearch } from "@/components/home/hero-search";
-import { formatFee } from "@/lib/format";
+import { Container } from "@/components/ui/container";
+import { serverGet } from "@/lib/server-api";
 
 const highlights = [
   { icon: ShieldCheck, label: "Credentials checked before listing" },
-  { icon: Video, label: "Online and in-person consultations" },
-  { icon: CalendarCheck, label: "Real availability, no phone calls" },
+  { icon: Stethoscope, label: "Online and in-person consultations" },
+  { icon: CalendarDays, label: "Real availability, no phone calls" },
+];
+
+const steps = [
+  { icon: Search, title: "Find a verified specialist", detail: "Filter by department, city or fee." },
+  { icon: CalendarDays, title: "Pick a live slot", detail: "Availability comes straight from their schedule." },
+  { icon: MousePointerClick, title: "Request the appointment", detail: "Confirmed by the practitioner, no payment taken online." },
 ];
 
 /**
  * Homepage hero.
  *
- * The visual is composed from the product's own primitives (a slot card and a
- * practitioner card) rather than stock photography, so it demonstrates the real
- * interface and stays crisp at every breakpoint.
+ * The visual is composed from the product's own primitives rather than stock
+ * photography, and describes only behaviours the platform actually enforces.
  */
 export function Hero() {
   return (
@@ -35,11 +38,6 @@ export function Hero() {
       <Container className="relative py-16 lg:py-24">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="animate-fade-up">
-            <Badge tone="primary" className="mb-5">
-              <BadgeCheck className="size-3.5" aria-hidden="true" />
-              288 credential-verified specialists
-            </Badge>
-
             <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.4rem]">
               See the right specialist <span className="text-primary-700 dark:text-primary-400">today</span>,
               not next month.
@@ -51,7 +49,13 @@ export function Hero() {
               visit in minutes.
             </p>
 
-            <HeroSearch />
+            <Suspense
+              fallback={
+                <div className="mt-7 h-[4.5rem] w-full max-w-3xl animate-pulse rounded-xl bg-surface-sunken" />
+              }
+            >
+              <HeroSearchLoader />
+            </Suspense>
 
             <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-6">
               {highlights.map(({ icon: Icon, label }) => (
@@ -65,42 +69,26 @@ export function Hero() {
 
           <div className="relative mx-auto w-full max-w-md animate-fade-in lg:max-w-none">
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-card-hover">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                  Next available
-                </p>
-                <Badge tone="success">Confirmed</Badge>
-              </div>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                How booking works
+              </p>
 
-              <div className="mt-4 flex items-start gap-4">
-                <Avatar name="Ayesha Rahman" size="lg" />
-                <div className="min-w-0">
-                  <p className="text-base font-semibold tracking-tight">Dr. Ayesha Rahman</p>
-                  <p className="text-sm text-muted-foreground">Interventional Cardiologist</p>
-                  <div className="mt-2">
-                    <StarRating value={4.9} count={412} />
-                  </div>
-                </div>
-              </div>
-
-              <dl className="mt-5 grid grid-cols-2 gap-3 rounded-lg bg-surface-muted p-4 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">Appointment</dt>
-                  <dd className="mt-0.5 font-medium">Today, 6:30 PM</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Mode</dt>
-                  <dd className="mt-0.5 font-medium">Online video</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Duration</dt>
-                  <dd className="mt-0.5 font-medium">30 minutes</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">Fee</dt>
-                  <dd className="mt-0.5 font-medium">{formatFee(1800)}</dd>
-                </div>
-              </dl>
+              <ol className="mt-4 flex flex-col gap-3">
+                {steps.map(({ icon: Icon, title, detail }, index) => (
+                  <li key={title} className="flex items-start gap-3 rounded-lg bg-surface-muted p-3.5">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold">
+                        <span className="mr-1.5 text-muted-foreground">{index + 1}.</span>
+                        {title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
 
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
                 Online payment is not enabled yet. Appointments are confirmed by the practitioner and settled
@@ -112,7 +100,7 @@ export function Hero() {
               <p className="text-xs text-muted-foreground">Verification</p>
               <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold">
                 <ShieldCheck className="size-4 text-success-600" aria-hidden="true" />
-                Licence &amp; certificates on file
+                Licence &amp; certificates reviewed
               </p>
             </div>
           </div>
@@ -120,4 +108,9 @@ export function Hero() {
       </Container>
     </section>
   );
+}
+
+async function HeroSearchLoader() {
+  const data = await serverGet<{ items: Array<{ slug: string; name: string }> }>("/api/departments");
+  return <HeroSearch departments={data?.items ?? []} />;
 }

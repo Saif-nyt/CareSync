@@ -1,104 +1,114 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import { SpecialistCard } from "@/components/specialists/specialist-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input, Select } from "@/components/ui/input";
-import { departments } from "@/data/departments";
-import type { Specialist } from "@/data/types";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ApiError, type DoctorSummary, type Paginated } from "@/lib/api";
+import { searchDoctors } from "@/lib/endpoints";
 import { formatFee } from "@/lib/format";
 
-type SortKey = "rating_desc" | "fee_asc" | "fee_desc" | "experience_desc";
+type SortKey = "rating_desc" | "fee_asc" | "fee_desc" | "newest";
 
 const sortLabels: Record<SortKey, string> = {
   rating_desc: "Highest rated",
   fee_asc: "Fee: low to high",
   fee_desc: "Fee: high to low",
-  experience_desc: "Most experienced",
+  newest: "Recently joined",
 };
 
+const PAGE_SIZE = 9;
+
 export interface SpecialistsBrowserProps {
-  specialists: Specialist[];
+  departments: Array<{ slug: string; name: string }>;
 }
 
 /**
- * Catalogue filtering.
+ * Catalogue browser.
  *
- * Filtering happens on the client while the dataset is a placeholder. The
- * production path is the compound query on `GET /api/doctors/search`
- * (department + min/max fee + location + sort + skip/limit — challenge CH-4);
- * the control contract below is written to match those query parameters.
+ * Every filter is sent to `GET /api/doctors/search`, which performs the compound
+ * query, allow-listed sorting and server-side skip/limit (challenge CH-4). The
+ * component keeps only the filter and page state; the initial filters come from
+ * the URL so links from the homepage and department cards work.
  */
-export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
+export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
   const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+  const initialDepartment = searchParams.get("department") ?? "";
 
-  const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const [department, setDepartment] = useState(searchParams.get("department") ?? "");
-  const [city, setCity] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  const [department, setDepartment] = useState(initialDepartment);
+  const [location, setLocation] = useState("");
   const [maxFee, setMaxFee] = useState("");
   const [sort, setSort] = useState<SortKey>("rating_desc");
+  const [page, setPage] = useState(1);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const cities = useMemo(
-    () => Array.from(new Set(specialists.map((item) => item.city))).sort(),
-    [specialists],
-  );
+  const [result, setResult] = useState<Paginated<DoctorSummary> | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const feeCeiling = useMemo(
-    () => Math.max(...specialists.map((item) => item.feeBdt), 0),
-    [specialists],
-  );
+  // Debounce free-text so typing does not fire a request per keystroke.
+  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 350);
+    return () => clearTimeout(timer);
+  }, [query]);
 
-  const results = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    const feeLimit = maxFee ? Number(maxFee) : Number.POSITIVE_INFINITY;
+  useEffect(() => {
+    let active = true;
 
-    const filtered = specialists.filter((specialist) => {
-      if (department && specialist.departmentSlug !== department) return false;
-      if (city && specialist.city !== city) return false;
-      if (specialist.feeBdt > feeLimit) return false;
-
-      if (!term) return true;
-
-      return [
-        specialist.name,
-        specialist.headline,
-        specialist.specialty,
-        specialist.city,
-        specialist.area,
-        ...specialist.qualifications,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(term);
-    });
-
-    return filtered.sort((a, b) => {
-      switch (sort) {
-        case "fee_asc":
-          return a.feeBdt - b.feeBdt;
-        case "fee_desc":
-          return b.feeBdt - a.feeBdt;
-        case "experience_desc":
-          return b.experienceYears - a.experienceYears;
-        case "rating_desc":
-        default:
-          return b.rating - a.rating || b.reviewCount - a.reviewCount;
+    async function run() {
+      try {
+        const data = await searchDoctors({
+          q: debouncedQuery || undefined,
+          department: department || undefined,
+          location: location || undefined,
+          maxFee: maxFee ? Number(maxFee) : undefined,
+          sort,
+          page,
+          limit: PAGE_SIZE,
+        });
+        if (!active) return;
+        setResult(data);
+        setError(null);
+      } catch (cause) {
+        if (!active) return;
+        setError(cause instanceof ApiError ? cause.message : "Search failed.");
+      } finally {
+        if (active) setIsLoading(false);
       }
-    });
-  }, [specialists, query, department, city, maxFee, sort]);
+    }
 
-  const hasFilters = Boolean(query || department || city || maxFee);
+    // Loading state is set for the new request before it starts.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsLoading(true);
+    void run();
 
-  function resetFilters() {
+    return () => {
+      active = false;
+    };
+  }, [debouncedQuery, department, location, maxFee, sort, page, reloadKey]);
+
+  const hasFilters = Boolean(query || department || location || maxFee);
+
+  const locations = useMemo(
+    () => ["Dhaka", "Chattogram", "Sylhet", "Khulna", "Rajshahi", "Cumilla"],
+    [],
+  );
+
+  function clearFilters() {
     setQuery("");
     setDepartment("");
-    setCity("");
+    setLocation("");
     setMaxFee("");
     setSort("rating_desc");
+    setPage(1);
   }
 
   return (
@@ -113,8 +123,8 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
             {hasFilters ? (
               <button
                 type="button"
-                onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded text-xs font-medium text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:text-primary-400"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 rounded text-xs font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
               >
                 <X className="size-3" aria-hidden="true" />
                 Clear
@@ -136,8 +146,11 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
                   id="filter-query"
                   type="search"
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Name, condition, qualification"
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Name, condition, city"
                   className="pl-9"
                 />
               </div>
@@ -150,7 +163,10 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
               <Select
                 id="filter-department"
                 value={department}
-                onChange={(event) => setDepartment(event.target.value)}
+                onChange={(event) => {
+                  setDepartment(event.target.value);
+                  setPage(1);
+                }}
               >
                 <option value="">All departments</option>
                 {departments.map((item) => (
@@ -162,12 +178,19 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="filter-city" className="text-sm font-medium">
+              <label htmlFor="filter-location" className="text-sm font-medium">
                 Location
               </label>
-              <Select id="filter-city" value={city} onChange={(event) => setCity(event.target.value)}>
+              <Select
+                id="filter-location"
+                value={location}
+                onChange={(event) => {
+                  setLocation(event.target.value);
+                  setPage(1);
+                }}
+              >
                 <option value="">All locations</option>
-                {cities.map((item) => (
+                {locations.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -179,12 +202,19 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
               <label htmlFor="filter-fee" className="text-sm font-medium">
                 Maximum fee
               </label>
-              <Select id="filter-fee" value={maxFee} onChange={(event) => setMaxFee(event.target.value)}>
+              <Select
+                id="filter-fee"
+                value={maxFee}
+                onChange={(event) => {
+                  setMaxFee(event.target.value);
+                  setPage(1);
+                }}
+              >
                 <option value="">Any fee</option>
                 <option value="1200">Up to {formatFee(1200)}</option>
                 <option value="1600">Up to {formatFee(1600)}</option>
                 <option value="2000">Up to {formatFee(2000)}</option>
-                <option value={String(feeCeiling)}>Up to {formatFee(feeCeiling)}</option>
+                <option value="3000">Up to {formatFee(3000)}</option>
               </Select>
             </div>
           </div>
@@ -194,8 +224,14 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
       <div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-            <span className="font-semibold text-foreground">{results.length}</span>{" "}
-            {results.length === 1 ? "specialist" : "specialists"} match your filters
+            {isLoading ? (
+              "Searching…"
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">{result?.total ?? 0}</span>{" "}
+                {result?.total === 1 ? "specialist" : "specialists"} available
+              </>
+            )}
           </p>
 
           <div className="flex items-center gap-2">
@@ -205,7 +241,10 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
             <Select
               id="filter-sort"
               value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
+              onChange={(event) => {
+                setSort(event.target.value as SortKey);
+                setPage(1);
+              }}
               className="w-48"
             >
               {(Object.keys(sortLabels) as SortKey[]).map((key) => (
@@ -217,29 +256,69 @@ export function SpecialistsBrowser({ specialists }: SpecialistsBrowserProps) {
           </div>
         </div>
 
-        {results.length === 0 ? (
+        {error ? (
+          <div className="mt-8 rounded-lg border border-danger-500/30 bg-danger-50 p-4 dark:bg-danger-700/10">
+            <p className="text-sm text-danger-700 dark:text-danger-100">{error}</p>
+            <Button variant="outline" size="sm" className="mt-3" onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </Button>
+          </div>
+        ) : isLoading ? (
+          <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((key) => (
+              <li key={key}>
+                <Skeleton className="h-72 rounded-lg" />
+              </li>
+            ))}
+          </ul>
+        ) : !result || result.items.length === 0 ? (
           <EmptyState
             className="mt-8"
             icon={Search}
             title="No specialists match those filters"
-            description="Try widening the fee range, choosing a different department, or clearing the search term."
-            action={<Button onClick={resetFilters}>Clear all filters</Button>}
+            description="Try widening the fee range, choosing a different department or clearing the search term."
+            action={<Button onClick={clearFilters}>Clear all filters</Button>}
           />
         ) : (
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2">
-            {results.map((specialist) => (
-              <li key={specialist.id} className="h-full">
-                <SpecialistCard specialist={specialist} />
-              </li>
-            ))}
-          </ul>
-        )}
+          <>
+            <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+              {result.items.map((specialist) => (
+                <li key={specialist._id} className="h-full">
+                  <SpecialistCard specialist={specialist} />
+                </li>
+              ))}
+            </ul>
 
-        <p className="mt-8 rounded-md border border-dashed border-border-strong bg-surface-muted p-4 text-xs leading-relaxed text-muted-foreground">
-          Filtering currently runs against a small in-browser sample. It will move to the server-side
-          compound query (pagination, sorting and fee/location filters) when the catalogue API is connected —
-          the controls are already wired to those parameters.
-        </p>
+            {result.totalPages > 1 ? (
+              <nav
+                aria-label="Pagination"
+                className="mt-8 flex items-center justify-between border-t border-border pt-5"
+              >
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  <ChevronLeft className="size-4" aria-hidden="true" />
+                  Previous
+                </Button>
+                <p className="text-sm text-muted-foreground">
+                  Page {result.page} of {result.totalPages}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= result.totalPages}
+                  onClick={() => setPage((current) => current + 1)}
+                >
+                  Next
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </Button>
+              </nav>
+            ) : null}
+          </>
+        )}
       </div>
     </div>
   );
