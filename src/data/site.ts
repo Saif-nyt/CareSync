@@ -14,7 +14,8 @@ export interface NavLink {
 export const primaryNav: NavLink[] = [
   { label: "Home", href: "/", available: true },
   { label: "Find Specialists", href: "/specialists", available: true },
-  { label: "Clinics & Departments", href: "/departments", available: true },
+  { label: "Clinics", href: "/clinics", available: true },
+  { label: "Departments", href: "/departments", available: true },
   { label: "How It Works", href: "/#how-it-works", available: true },
 ];
 
@@ -23,6 +24,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
     title: "Care",
     links: [
       { label: "Find a specialist", href: "/specialists", available: true },
+      { label: "Find a clinic", href: "/clinics", available: true },
       { label: "Browse departments", href: "/departments", available: true },
       { label: "How CareSync works", href: "/#how-it-works", available: true },
     ],
