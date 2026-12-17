@@ -1,0 +1,343 @@
+/**
+ * Centralized CareSync API client.
+ *
+ * One place owns the base URL, credentials, error normalisation and the
+ * response envelope, so no component talks to `fetch` directly.
+ */
+
+import { AUTH_BASE_URL } from "./auth-client";
+
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ?? AUTH_BASE_URL;
+
+/** Envelope returned by every CareSync endpoint. */
+interface ApiEnvelope<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  errors?: unknown;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly details?: unknown;
+
+  constructor(message: string, status: number, details?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.details = details;
+  }
+
+  /** 401 — the caller has no valid credential. */
+  get isUnauthenticated(): boolean {
+    return this.status === 401;
+  }
+
+  /** 403 — authenticated but not allowed (including suspended accounts). */
+  get isForbidden(): boolean {
+    return this.status === 403;
+  }
+
+  get isNotFound(): boolean {
+    return this.status === 404;
+  }
+
+  get isConflict(): boolean {
+    return this.status === 409;
+  }
+}
+
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  /** Bearer token; when omitted the httpOnly session cookie is used. */
+  token?: string;
+  signal?: AbortSignal;
+  /** Next.js cache hint. Mutations and per-user reads must stay uncached. */
+  cache?: RequestCache;
+}
+
+function errorMessage(payload: unknown, fallback: string): string {
+  if (payload && typeof payload === "object") {
+    const record = payload as Record<string, unknown>;
+    if (typeof record.message === "string" && record.message.length > 0) return record.message;
+  }
+  return fallback;
+}
+
+/** Performs a request and unwraps `{ success, message, data }`. */
+export async function apiRequest<TData>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<TData> {
+  const { method = "GET", body, token, signal, cache = "no-store" } = options;
+
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: "include",
+      cache,
+      signal,
+    });
+  } catch (cause) {
+    if (cause instanceof DOMException && cause.name === "AbortError") throw cause;
+    throw new ApiError(
+      "Could not reach the CareSync API. Check that the server is running.",
+      0,
+      cause,
+    );
+  }
+
+  if (response.status === 204) return undefined as TData;
+
+  let payload: unknown = null;
+  const text = await response.text();
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      errorMessage(payload, `Request failed with status ${response.status}.`),
+      response.status,
+      payload,
+    );
+  }
+
+  const envelope = payload as ApiEnvelope<TData> | null;
+
+  // Better Auth endpoints answer with their own shape, not the envelope.
+  if (envelope && typeof envelope === "object" && "success" in envelope) {
+    return envelope.data;
+  }
+
+  return payload as TData;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Domain types — mirrors the API payloads                                    */
+/* -------------------------------------------------------------------------- */
+
+export type ConsultationMode = "ONLINE" | "IN_PERSON";
+export type AppointmentStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "NO_SHOW";
+
+export interface Department {
+  _id: string;
+  name: string;
+  slug: string;
+  tagline: string;
+  description: string;
+  icon: string;
+  conditions: string[];
+}
+
+export interface DoctorSummary {
+  _id: string;
+  userId: string;
+  name: string;
+  headline: string;
+  departmentId: string;
+  departmentSlug: string;
+  specialty: string;
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number;
+  bio: string;
+  city: string;
+  area: string;
+  modes: ConsultationMode[];
+  languages: string[];
+  imageUrl?: string | null;
+  verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
+  ratingAvg: number;
+  ratingCount: number;
+}
+
+export interface DoctorDetail extends DoctorSummary {
+  registrationNumber?: string;
+  credentials?: Array<{ label: string; url: string }>;
+  clinicName?: string | null;
+}
+
+export interface Slot {
+  _id: string;
+  doctorId: string;
+  doctorName: string;
+  startAt: string;
+  endAt: string;
+  fee: number;
+  mode: ConsultationMode;
+  status: "AVAILABLE" | "BOOKED" | "CANCELLED";
+}
+
+export interface Appointment {
+  _id: string;
+  patientId: string;
+  patientName: string;
+  doctorId: string;
+  doctorName: string;
+  doctorDepartmentSlug: string;
+  slotId: string;
+  scheduledAt: string;
+  endAt: string;
+  mode: ConsultationMode;
+  fee: number;
+  status: AppointmentStatus;
+  reason?: string | null;
+  cancelledBy?: "PATIENT" | "OPERATOR" | "ADMIN" | null;
+  cancellationReason?: string | null;
+  paymentStatus: "NOT_APPLICABLE";
+  createdAt: string;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface OperatorAnalytics {
+  totals: {
+    appointments: number;
+    completed: number;
+    upcoming: number;
+    revenue: number;
+    currency: string;
+    ratingAvg: number;
+    ratingCount: number;
+  };
+  months: Array<{ month: string; appointments: number; completed: number; revenue: number }>;
+  paymentAnalyticsAvailable: false;
+}
+
+export interface PlatformAnalytics {
+  users: number;
+  patients: number;
+  operators: number;
+  verifiedDoctors: number;
+  pendingDoctors: number;
+  clinics: number;
+  appointments: number;
+  activeAppointments: number;
+  completedAppointments: number;
+  revenue: number;
+  ratingAvg: number;
+  ratingCount: number;
+  contactMessages: number;
+  topSpecialties: Array<{ department: string; count: number }>;
+  monthly: Array<{ month: string; appointments: number }>;
+  paymentAnalyticsAvailable: false;
+}
+
+export interface ClinicalRecord {
+  _id: string;
+  appointmentId: string;
+  patientId: string;
+  doctorName: string;
+  diagnosis: string;
+  notes: string;
+  followUp?: string | null;
+  createdAt: string;
+}
+
+export interface Prescription {
+  _id: string;
+  appointmentId: string;
+  patientId: string;
+  doctorName: string;
+  items: Array<{ medicine: string; dosage: string; duration: string; instructions?: string }>;
+  advice?: string | null;
+  createdAt: string;
+}
+
+export interface PatientMedicalProfile {
+  _id?: string;
+  userId?: string;
+  bloodGroup?: string | null;
+  allergies: string[];
+  conditions: string[];
+  medications: string[];
+  emergencyContact?: string | null;
+}
+
+export interface SymptomLog {
+  _id: string;
+  symptoms: string;
+  severity: "MILD" | "MODERATE" | "SEVERE";
+  notes?: string | null;
+  recordedAt: string;
+}
+
+export interface Review {
+  _id: string;
+  appointmentId: string;
+  doctorId: string;
+  patientName: string;
+  rating: number;
+  comment: string;
+  doctorReply?: string | null;
+  createdAt: string;
+}
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  role: "USER" | "OPERATOR" | "ADMIN";
+  providerType?: string | null;
+  verificationStatus?: string | null;
+  status?: "ACTIVE" | "SUSPENDED" | null;
+  createdAt: string;
+}
+
+export interface AuditLog {
+  _id: string;
+  actorEmail: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason?: string | null;
+  createdAt: string;
+}
+
+export interface ContactTicket {
+  _id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: "OPEN" | "RESOLVED";
+  createdAt: string;
+}
+
+/** Builds a query string from defined, non-empty values only. */
+export function toQuery(params: Record<string, string | number | boolean | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === "" || value === false) continue;
+    search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
