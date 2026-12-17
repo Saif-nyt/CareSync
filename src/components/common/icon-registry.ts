@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { Baby, Bone, Brain, HeartPulse, Sparkles, Stethoscope } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -18,4 +19,12 @@ const iconRegistry: Record<string, LucideIcon> = {
 
 export function getDepartmentIcon(name: string): LucideIcon {
   return iconRegistry[name] ?? Stethoscope;
+}
+
+/** Renders the icon stored on a department record safely from either server or client code. */
+export function DepartmentIcon({ name, className }: { name: string; className?: string }) {
+  return createElement(iconRegistry[name] ?? Stethoscope, {
+    className,
+    "aria-hidden": true,
+  });
 }
