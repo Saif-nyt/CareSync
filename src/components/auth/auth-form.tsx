@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/skeleton";
 import { AUTH_BASE_URL, signIn, signUp } from "@/lib/auth-client";
+import { getAccountIdentity } from "@/lib/endpoints";
+import { ROLE_HOME, toRole } from "@/lib/roles";
 
 type Mode = "sign-in" | "sign-up";
 /** Maps to the backend `providerType` field. */
@@ -158,7 +160,10 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
             : "Your operator account is created and awaiting verification.",
       });
 
-      router.push(safeNextPath() ?? "/");
+      router.push(
+        safeNextPath() ??
+          (accountType === "PATIENT" ? ROLE_HOME.USER.dashboardHref : "/dashboard/onboarding"),
+      );
       router.refresh();
       return;
     }
@@ -181,7 +186,17 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
     }
 
     toast({ tone: "success", title: "Signed in", description: "Welcome back to CareSync." });
-    router.push(safeNextPath() ?? "/");
+
+    let destination = safeNextPath() ?? "/";
+    try {
+      const identity = await getAccountIdentity();
+      const role = toRole(identity.user.role) ?? "USER";
+      destination = safeNextPath() ?? ROLE_HOME[role].dashboardHref;
+    } catch {
+      // Falling back to home is safe when the identity probe fails.
+    }
+
+    router.push(destination);
     router.refresh();
   }
 

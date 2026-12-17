@@ -10,7 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { useComingSoon, useSignOut } from "@/hooks/use-sign-out";
 import { primaryNav } from "@/data/site";
-import { ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
+import { ROLE_HOME, ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -121,14 +121,13 @@ export function MobileNav() {
                 ) : null}
               </div>
 
-              <button
-                type="button"
-                onClick={() => comingSoon("The dashboard")}
+              <Link
+                href={ROLE_HOME[role].dashboardHref}
                 className={cn(buttonClasses({ variant: "outline", size: "sm" }), "w-full justify-between")}
               >
                 Open dashboard
                 <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
+              </Link>
 
               <button
                 type="button"

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useComingSoon, useSignOut } from "@/hooks/use-sign-out";
+import { useSignOut } from "@/hooks/use-sign-out";
 import { ROLE_HOME, ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 
@@ -21,7 +21,6 @@ import { useAuth } from "@/lib/session";
 export function UserMenu() {
   const { user, isPending } = useAuth();
   const { signOut: signOutNow, isPending: isSigningOut } = useSignOut();
-  const comingSoon = useComingSoon();
 
   if (isPending) {
     return (
@@ -64,22 +63,13 @@ export function UserMenu() {
       label: "Dashboard",
       description: home.dashboardHref,
       icon: LayoutDashboard,
-      unavailable: !home.available,
-      onSelect: () => comingSoon("The dashboard"),
-    },
-    {
-      key: "workspace",
-      label: home.workspaceLabel,
-      icon: LayoutDashboard,
-      unavailable: !home.available,
-      onSelect: () => comingSoon(home.workspaceLabel),
+      href: home.dashboardHref,
     },
     {
       key: "profile",
       label: "Profile settings",
       icon: Settings,
-      unavailable: true,
-      onSelect: () => comingSoon("Profile settings"),
+      href: "/dashboard/settings",
     },
     {
       key: "sign-out",
@@ -116,7 +106,7 @@ export function UserMenu() {
       }
       footer={
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Dashboards are built in the next phase. Your role is already enforced by the API.
+          Your role and access are enforced by the CareSync API on every request.
         </p>
       }
       trigger={
