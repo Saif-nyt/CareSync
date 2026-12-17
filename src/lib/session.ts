@@ -34,6 +34,8 @@ export interface AuthState {
   user: SessionUser | null;
   isPending: boolean;
   isAuthenticated: boolean;
+  /** Re-reads the session cookie from the API; useful before treating a user as signed out. */
+  refetch: () => Promise<unknown>;
 }
 
 function normalise(raw: unknown): SessionUser | null {
@@ -55,7 +57,7 @@ function normalise(raw: unknown): SessionUser | null {
 }
 
 export function useAuth(): AuthState {
-  const { data, isPending } = useSession();
+  const { data, isPending, refetch } = useSession();
 
   const user = normalise(data?.user);
   const stillLoading = isPending && !user;
@@ -64,5 +66,6 @@ export function useAuth(): AuthState {
     user,
     isPending: stillLoading,
     isAuthenticated: Boolean(user),
+    refetch,
   };
 }

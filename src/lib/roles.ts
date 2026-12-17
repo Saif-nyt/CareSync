@@ -97,11 +97,19 @@ export interface RoleHome {
  * link and explain why rather than pointing at a page that does not exist.
  */
 export const ROLE_HOME: Record<Role, RoleHome & { available: boolean }> = {
-  USER: { dashboardHref: "/dashboard/patient", workspaceLabel: "My appointments", available: false },
+  USER: {
+    dashboardHref: "/dashboard/patient",
+    workspaceLabel: "Your appointments, records and prescriptions.",
+    available: true,
+  },
   OPERATOR: {
     dashboardHref: "/dashboard/operator",
-    workspaceLabel: "Schedule queue",
-    available: false,
+    workspaceLabel: "Your schedule, patient queue and practice profile.",
+    available: true,
   },
-  ADMIN: { dashboardHref: "/dashboard/admin", workspaceLabel: "Platform overview", available: false },
+  ADMIN: {
+    dashboardHref: "/dashboard/admin",
+    workspaceLabel: "Verification, users, departments and platform health.",
+    available: true,
+  },
 };

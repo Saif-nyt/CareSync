@@ -5,10 +5,13 @@
 import {
   apiRequest,
   toQuery,
+  type AccountProfile,
   type AdminUser,
   type Appointment,
   type AuditLog,
   type ClinicalRecord,
+  type ClinicDetail,
+  type ClinicSummary,
   type ContactTicket,
   type Department,
   type DoctorDetail,
@@ -56,6 +59,28 @@ export const submitContact = (body: {
   subject: string;
   message: string;
 }) => apiRequest<{ id: string; ticket: string }>("/api/contact", { method: "POST", body });
+
+/* ------------------------------------------------------------------ clinics */
+
+export const listClinics = (params: { q?: string; city?: string; limit?: number } = {}) =>
+  apiRequest<{ items: ClinicSummary[] }>(`/api/clinics${toQuery(params)}`);
+
+export const getClinic = (id: string) =>
+  apiRequest<ClinicDetail>(`/api/clinics/${encodeURIComponent(id)}`);
+
+export const getMyClinic = () => apiRequest<ClinicSummary | null>("/api/clinics/me/profile");
+
+export const saveMyClinic = (body: {
+  name: string;
+  description: string;
+  address: string;
+  city: string;
+  area?: string | null;
+  phone: string;
+  email?: string | null;
+  hours?: string | null;
+  facilities: string[];
+}) => apiRequest<ClinicSummary>("/api/clinics/me/profile", { method: "PUT", body });
 
 /* -------------------------------------------------------------- appointments */
 
@@ -133,6 +158,8 @@ export const listMyReviews = () => apiRequest<{ items: Review[] }>("/api/reviews
 
 /* ------------------------------------------------------------------ profile */
 
+export const getMyProfile = () => apiRequest<AccountProfile>("/api/profile/me");
+
 export const updateProfile = (body: {
   name?: string;
   phone?: string | null;
@@ -170,6 +197,14 @@ export const createSlot = (body: {
   mode: string;
   clinicId?: string | null;
 }) => apiRequest<Slot>("/api/slots", { method: "POST", body });
+
+export const listSlots = (params: {
+  doctorId?: string;
+  from?: string;
+  to?: string;
+  availableOnly?: boolean;
+  limit?: number;
+} = {}) => apiRequest<{ items: Slot[] }>(`/api/slots${toQuery(params as never)}`);
 
 export const updateSlot = (id: string, body: Record<string, unknown>) =>
   apiRequest<Slot>(`/api/slots/${id}`, { method: "PATCH", body });
@@ -218,16 +253,54 @@ export const reactivateUser = (id: string) =>
 export const listAuditLogs = () =>
   apiRequest<{ items: AuditLog[] }>("/api/admin/audit-logs");
 
+/* ------------------------------------------------------------------ clinics */
+
+export const listClinicsForAdmin = (status?: string) =>
+  apiRequest<{ items: ClinicSummary[] }>(`/api/admin/clinics${toQuery({ status })}`);
+
+export const verifyClinic = (
+  id: string,
+  decision: "VERIFIED" | "REJECTED",
+  notes?: string,
+) =>
+  apiRequest<ClinicSummary>(`/api/admin/clinics/${id}/verify`, {
+    method: "POST",
+    body: { decision, notes },
+  });
+
 export const listContactTickets = () =>
   apiRequest<{ items: ContactTicket[] }>("/api/contact");
+
+export const resolveContactTicket = (id: string) =>
+  apiRequest<ContactTicket>(`/api/contact/${id}`, { method: "PATCH" });
 
 /* --------------------------------------------------------------- departments */
 
 export const createDepartment = (body: Record<string, unknown>) =>
   apiRequest<Department>("/api/departments", { method: "POST", body });
 
+export const updateDepartment = (id: string, body: Record<string, unknown>) =>
+  apiRequest<Department>(`/api/departments/${id}`, { method: "PATCH", body });
+
 export const deleteDepartment = (id: string) =>
   apiRequest<{ id: string }>(`/api/departments/${id}`, { method: "DELETE" });
+
+/* ------------------------------------------------------------------ account */
+
+export interface AccountIdentity {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    providerType: string | null;
+    verificationStatus: string | null;
+    status: string;
+  };
+  credential: string;
+}
+
+export const getAccountIdentity = () => apiRequest<AccountIdentity>("/api/account/me");
 
 /* -------------------------------------------------------------- operator req */
 

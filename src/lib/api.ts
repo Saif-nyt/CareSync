@@ -176,6 +176,33 @@ export interface DoctorDetail extends DoctorSummary {
   registrationNumber?: string;
   credentials?: Array<{ label: string; url: string }>;
   clinicName?: string | null;
+  verificationNotes?: string | null;
+}
+
+export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
+
+export interface ClinicSummary {
+  _id: string;
+  userId: string;
+  name: string;
+  description: string;
+  address: string;
+  city: string;
+  area?: string | null;
+  phone: string;
+  email?: string | null;
+  hours?: string | null;
+  facilities: string[];
+  imageUrl?: string | null;
+  verificationStatus: VerificationStatus;
+  verificationNotes?: string | null;
+  accountStatus?: "ACTIVE" | "SUSPENDED";
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ClinicDetail extends ClinicSummary {
+  doctors: DoctorSummary[];
 }
 
 export interface Slot {
@@ -319,6 +346,18 @@ export interface AuditLog {
   targetId: string;
   reason?: string | null;
   createdAt: string;
+}
+
+export interface AccountProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  bio: string | null;
+  image: string | null;
+  role: string;
+  providerType: string | null;
+  verificationStatus: string | null;
 }
 
 export interface ContactTicket {
