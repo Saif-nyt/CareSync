@@ -135,9 +135,9 @@ export function BookingPanel({
       toast({
         tone: "success",
         title: "Appointment requested",
-        description: `${doctorName} · ${timeLabel(appointment.scheduledAt)} on ${dayLabel(appointment.scheduledAt)}.`,
+        description: `${doctorName} · ${timeLabel(appointment.scheduledAt)} on ${dayLabel(appointment.scheduledAt)}. Continue to secure payment to confirm it.`,
       });
-      router.push(`/dashboard/patient/appointments/${appointment._id}`);
+      router.push(`/checkout?appointmentId=${appointment._id}`);
     } catch (error) {
       if (error instanceof ApiError && error.isConflict) {
         toast({
@@ -243,13 +243,14 @@ export function BookingPanel({
         ) : null}
 
         <p className="text-xs leading-relaxed text-muted-foreground">
-          No payment is taken here. The appointment is a request until the practitioner confirms it.
+          Next you&apos;ll pay {formatFee(selectedSlot.fee)} on Stripe&apos;s secure checkout. The
+          appointment is a request until the practitioner confirms it.
         </p>
 
         <div className="flex flex-col gap-2">
           <Button size="lg" onClick={() => void confirm()} disabled={isSubmitting}>
             {isSubmitting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-            {isSubmitting ? "Requesting…" : "Confirm appointment"}
+            {isSubmitting ? "Booking…" : "Continue to secure payment"}
           </Button>
           <Button variant="ghost" onClick={() => setStep("select")} disabled={isSubmitting}>
             Back to availability

@@ -8,7 +8,9 @@ import {
   type AccountProfile,
   type AdminUser,
   type Appointment,
+  type AppointmentPaymentsResponse,
   type AuditLog,
+  type CheckoutSession,
   type ClinicalRecord,
   type ClinicDetail,
   type ClinicSummary,
@@ -19,6 +21,7 @@ import {
   type OperatorAnalytics,
   type Paginated,
   type PatientMedicalProfile,
+  type Payment,
   type PlatformAnalytics,
   type Prescription,
   type Review,
@@ -110,6 +113,38 @@ export const updateAppointmentStatus = (id: string, status: string, reason?: str
     method: "PATCH",
     body: { status, reason },
   });
+
+/* ------------------------------------------------------------------ payments */
+
+/** Starts (or resumes) a Stripe-hosted Checkout Session for an appointment. */
+export const createPaymentCheckout = (appointmentId: string) =>
+  apiRequest<CheckoutSession>("/api/payments/checkout", {
+    method: "POST",
+    body: { appointmentId },
+  });
+
+export const listMyPayments = (
+  params: { status?: string; page?: number; limit?: number } = {},
+) => apiRequest<Paginated<Payment>>(`/api/payments/me${toQuery(params as never)}`);
+
+export const getAppointmentPayments = (appointmentId: string) =>
+  apiRequest<AppointmentPaymentsResponse>(
+    `/api/payments/appointment/${encodeURIComponent(appointmentId)}`,
+  );
+
+export const getPayment = (id: string) =>
+  apiRequest<Payment>(`/api/payments/${encodeURIComponent(id)}`);
+
+export const listAllPayments = (
+  params: {
+    status?: string;
+    q?: string;
+    appointmentId?: string;
+    patientId?: string;
+    page?: number;
+    limit?: number;
+  } = {},
+) => apiRequest<Paginated<Payment>>(`/api/payments/admin${toQuery(params as never)}`);
 
 /* ------------------------------------------------------------------ records */
 

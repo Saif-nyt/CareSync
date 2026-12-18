@@ -216,6 +216,8 @@ export interface Slot {
   status: "AVAILABLE" | "BOOKED" | "CANCELLED";
 }
 
+export type AppointmentPaymentStatus = "UNPAID" | "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+
 export interface Appointment {
   _id: string;
   patientId: string;
@@ -232,8 +234,98 @@ export interface Appointment {
   reason?: string | null;
   cancelledBy?: "PATIENT" | "OPERATOR" | "ADMIN" | null;
   cancellationReason?: string | null;
-  paymentStatus: "NOT_APPLICABLE";
+  bookingRef?: string;
+  paymentStatus: AppointmentPaymentStatus;
+  amountPaid?: number | null;
+  paymentId?: string | null;
+  paymentReference?: string | null;
+  paidAt?: string | null;
   createdAt: string;
+}
+
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "EXPIRED" | "REFUNDED";
+
+export interface Payment {
+  _id: string;
+  appointmentId: string;
+  bookingRef: string;
+  patientId: string;
+  patientName: string;
+  patientEmail?: string | null;
+  doctorId: string;
+  doctorName: string;
+  doctorDepartmentSlug?: string | null;
+  appointmentScheduledAt: string;
+  appointmentEndAt: string;
+  appointmentMode: ConsultationMode;
+  amount: number;
+  currency: string;
+  chargeAmountMinor: number;
+  chargeCurrency: string;
+  fxRate: number;
+  provider: "stripe";
+  status: PaymentStatus;
+  stripeSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  sessionExpiresAt?: string | null;
+  paidAt?: string | null;
+  failedAt?: string | null;
+  cancelledAt?: string | null;
+  expiredAt?: string | null;
+  refundedAt?: string | null;
+  refundedAmountMinor?: number | null;
+  stripeRefundId?: string | null;
+  failureReason?: string | null;
+  refundRequired?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CheckoutSession {
+  paymentId: string;
+  sessionId: string;
+  url: string;
+  status: PaymentStatus;
+  reused: boolean;
+  amount: number;
+  currency: string;
+  chargeAmountMinor: number;
+  chargeCurrency: string;
+  sessionExpiresAt: string | null;
+}
+
+export interface ChargePreview {
+  amountMinor: number;
+  currency: string;
+  fxRate: number;
+  feeAmount: number;
+  feeCurrency: string;
+}
+
+export interface AppointmentPaymentsResponse {
+  chargePreview: ChargePreview | null;
+  appointment: {
+    _id: string;
+    patientId: string;
+    doctorId: string;
+    doctorName: string;
+    doctorDepartmentSlug: string;
+    bookingRef: string;
+    scheduledAt: string;
+    endAt: string;
+    mode: ConsultationMode;
+    fee: number;
+    status: AppointmentStatus;
+    paymentStatus: AppointmentPaymentStatus;
+    amountPaid: number | null;
+    paymentId: string | null;
+    paymentReference: string | null;
+    paidAt: string | null;
+    cancellationReason?: string | null;
+    cancelledBy?: "PATIENT" | "OPERATOR" | "ADMIN" | null;
+  };
+  items: Payment[];
+  latest: Payment | null;
 }
 
 export interface Paginated<T> {
@@ -255,7 +347,7 @@ export interface OperatorAnalytics {
     ratingCount: number;
   };
   months: Array<{ month: string; appointments: number; completed: number; revenue: number }>;
-  paymentAnalyticsAvailable: false;
+  paymentAnalyticsAvailable: true;
 }
 
 export interface PlatformAnalytics {
@@ -274,7 +366,7 @@ export interface PlatformAnalytics {
   contactMessages: number;
   topSpecialties: Array<{ department: string; count: number }>;
   monthly: Array<{ month: string; appointments: number }>;
-  paymentAnalyticsAvailable: false;
+  paymentAnalyticsAvailable: true;
 }
 
 export interface ClinicalRecord {
