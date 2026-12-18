@@ -70,6 +70,31 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleReason, setGoogleReason] = useState<string>("");
 
+  // Surface OAuth errors redirected back from the backend (cancelled, denied,
+  // state mismatch or provider failures) and clear the query string so a
+  // refresh does not repeat the toast.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthError = params.get("error");
+    if (!oauthError) return;
+
+    const description = params.get("error_description");
+    const cancelled = oauthError === "access_denied";
+    toast({
+      tone: "error",
+      title: cancelled ? "Google sign-in was cancelled" : "Google sign-in could not be completed",
+      description:
+        description ||
+        (cancelled
+          ? "No account was changed. You can try again or sign in with your email and password."
+          : "Please try again. If you registered with this email and password, sign in with your password instead."),
+    });
+    params.delete("error");
+    params.delete("error_description");
+    const query = params.toString();
+    window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  }, [toast]);
+
   useEffect(() => {
     let active = true;
 
@@ -222,8 +247,9 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
 
     const { error } = await signIn.social({
       provider: "google",
-      // Better Auth redirects back to this URL after the backend OAuth callback.
+      // Better Auth redirects back to these frontend URLs after the backend OAuth callback.
       callbackURL: `${window.location.origin}/dashboard`,
+      errorCallbackURL: `${window.location.origin}/login?error=google`,
     });
 
     if (error) {
