@@ -1,4 +1,4 @@
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, FlaskConical } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,20 @@ export function VerificationBadge({ verified, className }: VerificationBadgeProp
     <Badge tone="success" className={className}>
       <BadgeCheck className="size-3.5" aria-hidden="true" />
       Verified
+    </Badge>
+  );
+}
+
+export interface DemoProfileBadgeProps {
+  className?: string;
+}
+
+/** Public label for curated demo profiles — distinct from practitioner verification. */
+export function DemoProfileBadge({ className }: DemoProfileBadgeProps) {
+  return (
+    <Badge tone="warning" className={className}>
+      <FlaskConical className="size-3.5" aria-hidden="true" />
+      DEMO PROFILE
     </Badge>
   );
 }

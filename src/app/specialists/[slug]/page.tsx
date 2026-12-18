@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarClock,
   GraduationCap,
+  Info,
   Languages,
   MapPin,
   Stethoscope,
@@ -14,7 +15,11 @@ import { Suspense } from "react";
 import { BookingPanelWithAuth } from "@/components/booking/booking-panel-with-auth";
 import { StarRating } from "@/components/common/star-rating";
 import { SaveSpecialistButton } from "@/components/specialists/save-specialist-button";
-import { ModeBadges, VerificationBadge } from "@/components/specialists/verification-badge";
+import {
+  DemoProfileBadge,
+  ModeBadges,
+  VerificationBadge,
+} from "@/components/specialists/verification-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -141,7 +146,11 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{doctor.name}</h1>
-                <VerificationBadge verified={doctor.verificationStatus === "VERIFIED"} />
+                {doctor.isDemoProfile ? (
+                  <DemoProfileBadge />
+                ) : (
+                  <VerificationBadge verified={doctor.verificationStatus === "VERIFIED"} />
+                )}
               </div>
 
               <p className="mt-1.5 text-base text-muted-foreground">{doctor.headline}</p>
@@ -168,6 +177,25 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
       </div>
 
       <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_20rem] sm:py-14">
+        {doctor.isDemoProfile ? (
+          <div
+            role="note"
+            aria-label="Demo profile notice"
+            className="flex items-start gap-3 rounded-lg border border-warning-500/30 bg-warning-50 p-4 text-sm leading-relaxed text-warning-800 dark:bg-warning-700/10 dark:text-warning-100 lg:col-span-2"
+          >
+            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Demonstration profile — not a real practitioner</p>
+              <p className="mt-0.5">
+                This fictional profile is shown to demonstrate the CareSync discovery and booking
+                experience. It is not a licensed medical practitioner, and no real clinical records
+                or prescriptions are created for it. Demo booking and payment are disabled if live
+                payments are configured.
+              </p>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-8">
           <section>
             <h2 className="text-xl font-semibold tracking-tight">About {doctor.name}</h2>
@@ -276,6 +304,13 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                   {formatFee(doctor.consultationFee)}
                 </span>
               </div>
+
+              {doctor.isDemoProfile ? (
+                <p className="rounded-md border border-warning-500/25 bg-warning-50/60 p-3 text-xs leading-relaxed text-warning-800 dark:bg-warning-700/10 dark:text-warning-100">
+                  Demo profile: use this booking flow for demonstration only. No real clinical
+                  care, records or prescriptions are created.
+                </p>
+              ) : null}
 
               <div className="border-t border-border pt-4">
                 <BookingPanelWithAuth

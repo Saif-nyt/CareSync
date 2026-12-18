@@ -76,6 +76,9 @@ function ResultSkeleton() {
  * Stripe webhook) until the payment is actually PAID, and never marks an
  * appointment paid on its own.
  */
+const POLL_INTERVAL_MS = 2000;
+const MAX_POLL_ATTEMPTS = 30;
+
 export function PaymentSuccess({ sessionId, appointmentId }: PaymentSuccessProps) {
   const { toast } = useToast();
   const { isPending: isAuthPending, isAuthenticated } = useAuth();
@@ -119,13 +122,17 @@ export function PaymentSuccess({ sessionId, appointmentId }: PaymentSuccessProps
       data?.appointment?.paymentStatus === "PENDING");
 
   useEffect(() => {
-    if (!isAuthenticated || !data || isPaid || !isPending || pollCount >= 8) return;
+    // Keep polling while processing (including across transient API errors);
+    // stop immediately on a terminal PAID/FAILED/CANCELLED/EXPIRED/REFUNDED state.
+    if (!isAuthenticated || !hasReference || isPaid || !isPending || pollCount >= MAX_POLL_ATTEMPTS) {
+      return;
+    }
     const timer = setTimeout(() => {
       setPollCount((count) => count + 1);
       reload();
-    }, 2000);
+    }, POLL_INTERVAL_MS);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, data, isPaid, isPending, pollCount, reload]);
+  }, [isAuthenticated, hasReference, isPaid, isPending, pollCount, reload]);
 
   async function copyReference(value: string) {
     try {
@@ -467,10 +474,20 @@ export function PaymentSuccess({ sessionId, appointmentId }: PaymentSuccessProps
             will never mark the appointment paid on its own.
           </p>
 
-          {pollCount >= 8 ? (
+          {error ? (
+            <p
+              role="status"
+              className="mt-4 rounded-lg border border-warning-500/30 bg-warning-50 p-3 text-sm leading-relaxed text-warning-800 dark:bg-warning-700/10 dark:text-warning-100"
+            >
+              We couldn&apos;t refresh the status just now. Retrying automatically — your payment
+              will only be marked paid after CareSync receives Stripe&apos;s verified webhook.
+            </p>
+          ) : null}
+
+          {pollCount >= MAX_POLL_ATTEMPTS ? (
             <p className="mt-4 rounded-lg border border-border bg-surface-muted p-4 text-sm leading-relaxed text-muted-foreground">
               This is taking longer than usual. Your payment status will update as soon as
-              Stripe&apos;s webhook is processed — you can safely check your payment history in a
+              Stripe&apos;s webhook is processed — check again or view your payment history in a
               moment.
             </p>
           ) : null}

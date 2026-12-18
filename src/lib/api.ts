@@ -168,6 +168,8 @@ export interface DoctorSummary {
   languages: string[];
   imageUrl?: string | null;
   verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
+  /** Curated demonstration profile; clearly labelled and never a real clinician. */
+  isDemoProfile?: boolean;
   ratingAvg: number;
   ratingCount: number;
 }

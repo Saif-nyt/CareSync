@@ -2,7 +2,11 @@ import { Briefcase, CalendarClock, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { StarRating } from "@/components/common/star-rating";
-import { ModeBadges, VerificationBadge } from "@/components/specialists/verification-badge";
+import {
+  DemoProfileBadge,
+  ModeBadges,
+  VerificationBadge,
+} from "@/components/specialists/verification-badge";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
 import { InteractiveCard } from "@/components/ui/card";
@@ -50,7 +54,11 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
           </div>
 
           <div className="shrink-0">
-            <VerificationBadge verified={specialist.verificationStatus === "VERIFIED"} />
+            {specialist.isDemoProfile ? (
+              <DemoProfileBadge />
+            ) : (
+              <VerificationBadge verified={specialist.verificationStatus === "VERIFIED"} />
+            )}
           </div>
         </div>
 
