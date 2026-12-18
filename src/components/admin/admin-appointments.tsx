@@ -5,10 +5,11 @@ import {
   CheckCircle2,
   ClipboardList,
   Play,
+  RefreshCw,
   UserX,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useToast } from "@/components/providers/toast-provider";
 import { AppointmentStatusBadge } from "@/components/dashboard/appointment-status-badge";
@@ -152,6 +153,24 @@ export function AdminAppointments() {
     JSON.stringify({ scope, status, page }),
   );
 
+  // Admin oversight is an operational queue: keep it fresh when a patient books
+  // from another tab/device, and refresh immediately when the admin returns to
+  // this tab/window. The API responses are also no-store, so this always reads
+  // the database rather than a cached payload.
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    const timer = window.setInterval(refreshIfVisible, 15_000);
+    window.addEventListener("focus", refreshIfVisible);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshIfVisible);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
+  }, [reload]);
+
   const [pending, setPending] = useState<{
     appointment: Appointment;
     status: AppointmentStatus;
@@ -245,7 +264,20 @@ export function AdminAppointments() {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={reload}
+            disabled={isLoading}
+            aria-label="Refresh appointments"
+          >
+            <RefreshCw
+              className={cn("size-4", isLoading && "animate-spin")}
+              aria-hidden="true"
+            />
+            Refresh
+          </Button>
           <label htmlFor="admin-appointment-status" className="text-sm text-muted-foreground">
             Status
           </label>
@@ -267,6 +299,15 @@ export function AdminAppointments() {
           </Select>
         </div>
       </div>
+
+      {error && data ? (
+        <p
+          role="status"
+          className="mt-4 rounded-lg border border-warning-500/30 bg-warning-50 p-3 text-sm text-warning-800 dark:bg-warning-700/10 dark:text-warning-100"
+        >
+          Refresh failed — showing the last loaded appointments. Retrying automatically.
+        </p>
+      ) : null}
 
       {error && !data ? (
         <ErrorPanel className="mt-6" message={error} onRetry={reload} />
