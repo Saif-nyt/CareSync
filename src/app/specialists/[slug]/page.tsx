@@ -288,7 +288,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
               <SaveSpecialistButton doctorId={doctor._id} />
 
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Online card payment is not enabled yet — fees are settled at the visit or through the clinic.
+                Pay the consultation fee securely by card through Stripe Checkout after requesting your slot. The practitioner still confirms the appointment.
               </p>
             </CardContent>
           </Card>

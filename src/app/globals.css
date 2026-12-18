@@ -252,3 +252,17 @@
     padding-inline: 2rem;
   }
 }
+
+/* Print-friendly receipts: hide site chrome and keep receipt colours accurate. */
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

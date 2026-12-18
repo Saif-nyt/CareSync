@@ -1,12 +1,13 @@
 "use client";
 
-import { CalendarDays, ChevronRight, Search } from "lucide-react";
+import { CalendarDays, ChevronRight, CreditCard, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { AppointmentStatusBadge } from "@/components/dashboard/appointment-status-badge";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
+import { AppointmentPaymentBadge } from "@/components/payments/payment-status-badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import type { Appointment, AppointmentStatus, Paginated } from "@/lib/api";
 import { APPOINTMENT_STATUS_ORDER } from "@/lib/appointment-status";
 import { listAppointments } from "@/lib/endpoints";
 import { formatDateTime, formatFee } from "@/lib/format";
+import { canPayAppointment, paymentActionLabel } from "@/lib/payment-status";
 import { useAsyncData } from "@/lib/use-async-data";
 
 type Scope = "upcoming" | "past" | "all";
@@ -127,6 +129,7 @@ export function PatientAppointments() {
                           {appointment.doctorName}
                         </h2>
                         <AppointmentStatusBadge status={appointment.status} />
+                        <AppointmentPaymentBadge status={appointment.paymentStatus} />
                       </div>
                       <p className="mt-1.5 text-sm text-muted-foreground">
                         {formatDateTime(appointment.scheduledAt)} ·{" "}
@@ -140,13 +143,24 @@ export function PatientAppointments() {
                       ) : null}
                     </div>
 
-                    <Link
-                      href={`/dashboard/patient/appointments/${appointment._id}`}
-                      className={buttonClasses({ variant: "outline", size: "sm" })}
-                    >
-                      Details
-                      <ChevronRight className="size-4" aria-hidden="true" />
-                    </Link>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {canPayAppointment(appointment) ? (
+                        <Link
+                          href={`/checkout?appointmentId=${appointment._id}`}
+                          className={buttonClasses({ size: "sm" })}
+                        >
+                          <CreditCard className="size-4" aria-hidden="true" />
+                          {paymentActionLabel(appointment)}
+                        </Link>
+                      ) : null}
+                      <Link
+                        href={`/dashboard/patient/appointments/${appointment._id}`}
+                        className={buttonClasses({ variant: "outline", size: "sm" })}
+                      >
+                        Details
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               </li>

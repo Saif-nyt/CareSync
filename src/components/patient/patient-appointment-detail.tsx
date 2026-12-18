@@ -4,11 +4,14 @@ import {
   ArrowLeft,
   CalendarClock,
   ClipboardList,
+  CreditCard,
   FileText,
   MapPin,
   Pill,
+  ReceiptText,
   Star,
   Video,
+  Wallet,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,6 +22,10 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AppointmentStatusBadge } from "@/components/dashboard/appointment-status-badge";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
 import { StarRating } from "@/components/common/star-rating";
+import {
+  AppointmentPaymentBadge,
+  PaymentStatusBadge,
+} from "@/components/payments/payment-status-badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -26,6 +33,7 @@ import { Field, Select, Textarea } from "@/components/ui/input";
 import type {
   Appointment,
   ClinicalRecord,
+  Payment,
   Prescription,
   Review,
 } from "@/lib/api";
@@ -34,16 +42,23 @@ import {
   cancelAppointment,
   createReview,
   getAppointment,
+  getAppointmentPayments,
   getAppointmentRecords,
   getDoctorReviews,
 } from "@/lib/endpoints";
 import { formatDate, formatDateTime, formatFee } from "@/lib/format";
+import {
+  canPayAppointment,
+  formatChargeAmount,
+  paymentActionLabel,
+} from "@/lib/payment-status";
 import { describeError, useAsyncData } from "@/lib/use-async-data";
 
 interface DetailData {
   appointment: Appointment;
   records: { records: ClinicalRecord[]; prescriptions: Prescription[] };
   reviews: Review[];
+  payments: Payment[];
 }
 
 const cancelledByLabels: Record<string, string> = {
@@ -58,11 +73,17 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
   const { data, error, isLoading, reload, setData } = useAsyncData<DetailData>(
     async () => {
       const appointment = await getAppointment(appointmentId);
-      const [records, reviews] = await Promise.all([
+      const [records, reviews, paymentData] = await Promise.all([
         getAppointmentRecords(appointmentId),
         getDoctorReviews(appointment.doctorId).catch(() => ({ items: [] as Review[] })),
+        getAppointmentPayments(appointmentId).catch(() => null),
       ]);
-      return { appointment, records, reviews: reviews.items };
+      return {
+        appointment,
+        records,
+        reviews: reviews.items,
+        payments: paymentData?.items ?? [],
+      };
     },
     `patient-appointment:${appointmentId}`,
   );
@@ -183,20 +204,31 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                   </Link>
                 </div>
 
-                {canPatientCancel(appointment.status) ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setCancelReason("");
-                      setCancelError(null);
-                      setCancelOpen(true);
-                    }}
-                    className="self-start text-danger-700 dark:text-danger-300"
-                  >
-                    <XCircle className="size-4" aria-hidden="true" />
-                    Cancel appointment
-                  </Button>
-                ) : null}
+                <div className="flex flex-wrap items-center gap-2 self-start">
+                  {canPayAppointment(appointment) ? (
+                    <Link
+                      href={`/checkout?appointmentId=${appointment._id}`}
+                      className={buttonClasses({ size: "md" })}
+                    >
+                      <CreditCard className="size-4" aria-hidden="true" />
+                      {paymentActionLabel(appointment)}
+                    </Link>
+                  ) : null}
+                  {canPatientCancel(appointment.status) ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setCancelReason("");
+                        setCancelError(null);
+                        setCancelOpen(true);
+                      }}
+                      className="text-danger-700 dark:text-danger-300"
+                    >
+                      <XCircle className="size-4" aria-hidden="true" />
+                      Cancel appointment
+                    </Button>
+                  ) : null}
+                </div>
               </div>
 
               <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -230,8 +262,8 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                   <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Payment
                   </dt>
-                  <dd className="mt-2 text-sm font-medium text-muted-foreground">
-                    Not collected online
+                  <dd className="mt-2">
+                    <AppointmentPaymentBadge status={appointment.paymentStatus} />
                   </dd>
                 </div>
               </dl>
@@ -257,9 +289,123 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                 </div>
               ) : null}
 
-              <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-                Online card payment is not enabled yet. Nothing has been charged through CareSync;
-                settle the consultation fee at the visit or through the clinic.
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex-row items-center justify-between gap-3">
+              <CardTitle className="flex items-center gap-2">
+                <Wallet className="size-4 text-primary-600" aria-hidden="true" />
+                Payment
+              </CardTitle>
+              <AppointmentPaymentBadge status={appointment.paymentStatus} />
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <dl className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Consultation fee
+                  </dt>
+                  <dd className="mt-2 text-sm font-medium">{formatFee(appointment.fee)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Amount paid
+                  </dt>
+                  <dd className="mt-2 text-sm font-medium">
+                    {appointment.amountPaid != null ? formatFee(appointment.amountPaid) : "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Payment reference
+                  </dt>
+                  <dd className="mt-2 break-all font-mono text-xs font-medium">
+                    {appointment.paymentReference ?? "—"}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Paid at
+                  </dt>
+                  <dd className="mt-2 text-sm font-medium">
+                    {appointment.paidAt ? formatDateTime(appointment.paidAt) : "—"}
+                  </dd>
+                </div>
+              </dl>
+
+              {data.payments.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-border-strong bg-surface-muted p-5 text-sm text-muted-foreground">
+                  No payment has been started for this appointment yet. Use the payment button above
+                  to pay the consultation fee through Stripe Checkout.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {data.payments.map((payment) => {
+                    const hasReceipt = payment.status === "PAID" || payment.status === "REFUNDED";
+                    return (
+                      <li
+                        key={payment._id}
+                        className="flex flex-col gap-3 rounded-lg border border-border p-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <PaymentStatusBadge status={payment.status} />
+                            <span className="text-xs text-muted-foreground">
+                              {formatDateTime(payment.paidAt ?? payment.createdAt)}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-sm font-medium tabular-nums">
+                            {formatFee(payment.amount)}
+                            <span className="font-normal text-muted-foreground">
+                              {" "}
+                              · Stripe charge {formatChargeAmount(payment)}
+                            </span>
+                          </p>
+                          {payment.failureReason ? (
+                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                              {payment.failureReason}
+                            </p>
+                          ) : null}
+                        </div>
+                        <Link
+                          href={`/dashboard/patient/payments/${payment._id}`}
+                          className={buttonClasses({
+                            variant: "outline",
+                            size: "sm",
+                            className: "self-start sm:self-center",
+                          })}
+                        >
+                          <ReceiptText className="size-4" aria-hidden="true" />
+                          {hasReceipt ? "Receipt" : "Details"}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {canPayAppointment(appointment) ? (
+                  <Link
+                    href={`/checkout?appointmentId=${appointment._id}`}
+                    className={buttonClasses({ size: "md" })}
+                  >
+                    <CreditCard className="size-4" aria-hidden="true" />
+                    {paymentActionLabel(appointment)}
+                  </Link>
+                ) : null}
+                <Link
+                  href="/dashboard/patient/payments"
+                  className={buttonClasses({ variant: "ghost", size: "md" })}
+                >
+                  Payment history
+                </Link>
+              </div>
+
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Online card payments are processed securely by Stripe. Payment status is updated
+                only after Stripe verifies the transaction through its signed webhook.
               </p>
             </CardContent>
           </Card>

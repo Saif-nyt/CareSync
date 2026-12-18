@@ -19,8 +19,7 @@ const steps = [
     icon: Wallet,
     title: "Confirm your booking",
     description:
-      "Your request reaches the practitioner directly and the slot is held for you. Online card payment is not switched on yet — fees are settled at the visit or through the clinic.",
-    comingSoon: true,
+      "Pay the consultation fee through Stripe's secure hosted checkout. Your request reaches the practitioner directly and the slot is held for you.",
   },
   {
     icon: Stethoscope,
@@ -43,7 +42,7 @@ export function HowItWorks() {
         />
 
         <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map(({ icon: Icon, title, description, comingSoon }, index) => (
+          {steps.map(({ icon: Icon, title, description }, index) => (
             <li key={title} className="relative">
               {index < steps.length - 1 ? (
                 <span
@@ -62,14 +61,7 @@ export function HowItWorks() {
                   </span>
                 </div>
 
-                <h3 className="mt-4 flex flex-wrap items-center gap-2 text-base font-semibold tracking-tight">
-                  {title}
-                  {comingSoon ? (
-                    <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-ink-600 dark:bg-ink-800 dark:text-ink-300">
-                      Payment soon
-                    </span>
-                  ) : null}
-                </h3>
+                <h3 className="mt-4 text-base font-semibold tracking-tight">{title}</h3>
 
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
               </div>

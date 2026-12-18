@@ -23,7 +23,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Appointment, DoctorDetail, OperatorAnalytics, Paginated } from "@/lib/api";
 import { getMyDoctorProfile, getOperatorAnalytics, listAppointments } from "@/lib/endpoints";
-import { formatDateTime, formatRating } from "@/lib/format";
+import { formatDateTime, formatFee, formatRating } from "@/lib/format";
 import { VERIFICATION_COPY } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 import { describeError, useAsyncData } from "@/lib/use-async-data";
@@ -210,16 +210,18 @@ function DoctorOverview() {
                 <div className="rounded-lg border border-border bg-surface p-5 shadow-card">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                      Revenue analytics
+                      Verified revenue
                     </p>
-                    <span className="grid size-9 place-items-center rounded-md bg-ink-100 text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+                    <span className="grid size-9 place-items-center rounded-md bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-100">
                       <Wallet className="size-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <p className="mt-3 text-lg font-semibold tracking-tight">Unavailable</p>
+                  <p className="mt-3 text-lg font-semibold tracking-tight tabular-nums">
+                    {analytics ? formatFee(analytics.totals.revenue) : "—"}
+                  </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    Online payments are not enabled. Revenue metrics are not shown rather than
-                    estimating amounts that were never collected.
+                    Paid consultations confirmed by Stripe&apos;s signed webhook. Pending, failed
+                    and refunded payments are excluded.
                   </p>
                 </div>
               </div>

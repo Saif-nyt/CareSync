@@ -22,6 +22,7 @@ import type { Appointment, AppointmentStatus, Paginated } from "@/lib/api";
 import { APPOINTMENT_STATUS } from "@/lib/appointment-status";
 import { listAppointments, updateAppointmentStatus } from "@/lib/endpoints";
 import { formatDate, formatDateTime, formatFee } from "@/lib/format";
+import { APPOINTMENT_PAYMENT_STATUS } from "@/lib/payment-status";
 import { describeError, useAsyncData } from "@/lib/use-async-data";
 import { cn } from "@/lib/utils";
 
@@ -312,7 +313,7 @@ export function AdminAppointments() {
                         <span aria-hidden="true">·</span>
                         <span>{formatFee(appointment.fee)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{appointment.paymentStatus === "NOT_APPLICABLE" ? "Payment not collected online" : appointment.paymentStatus}</span>
+                        <span>{APPOINTMENT_PAYMENT_STATUS[appointment.paymentStatus]?.label ?? "Unpaid"}</span>
                       </p>
 
                       <p className="mt-1 text-xs text-muted-foreground">

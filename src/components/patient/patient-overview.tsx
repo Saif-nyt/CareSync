@@ -8,6 +8,7 @@ import {
   Pill,
   Search,
   Star,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -15,10 +16,20 @@ import { AppointmentStatusBadge } from "@/components/dashboard/appointment-statu
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
 import { StatCard } from "@/components/dashboard/stat-card";
+import {
+  AppointmentPaymentBadge,
+  PaymentStatusBadge,
+} from "@/components/payments/payment-status-badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Appointment, ClinicalRecord, Paginated, Prescription } from "@/lib/api";
-import { listAppointments, getMyRecords } from "@/lib/endpoints";
+import type {
+  Appointment,
+  ClinicalRecord,
+  Paginated,
+  Payment,
+  Prescription,
+} from "@/lib/api";
+import { listAppointments, listMyPayments, getMyRecords } from "@/lib/endpoints";
 import { formatDateTime, formatFee } from "@/lib/format";
 import { useAuth } from "@/lib/session";
 import { useAsyncData } from "@/lib/use-async-data";
@@ -27,18 +38,20 @@ interface OverviewData {
   upcoming: Paginated<Appointment>;
   past: Paginated<Appointment>;
   records: { records: ClinicalRecord[]; prescriptions: Prescription[] };
+  payments: Paginated<Payment>;
 }
 
 export function PatientOverview() {
   const { user } = useAuth();
   const { data, error, isLoading, reload } = useAsyncData<OverviewData>(
     async () => {
-      const [upcoming, past, records] = await Promise.all([
+      const [upcoming, past, records, payments] = await Promise.all([
         listAppointments({ scope: "upcoming", limit: 5 }),
         listAppointments({ scope: "past", limit: 1 }),
         getMyRecords(),
+        listMyPayments({ limit: 4 }),
       ]);
-      return { upcoming, past, records };
+      return { upcoming, past, records, payments };
     },
     "patient-overview",
   );
@@ -137,7 +150,10 @@ export function PatientOverview() {
                               {formatFee(appointment.fee)}
                             </p>
                           </div>
-                          <AppointmentStatusBadge status={appointment.status} />
+                          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                            <AppointmentPaymentBadge status={appointment.paymentStatus} />
+                            <AppointmentStatusBadge status={appointment.status} />
+                          </div>
                         </Link>
                       </li>
                     ))}
@@ -152,6 +168,16 @@ export function PatientOverview() {
                   <CardTitle>Quick links</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2">
+                  <Link
+                    href="/dashboard/patient/payments"
+                    className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-surface-muted"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Wallet className="size-4 text-primary-600" aria-hidden="true" />
+                      Payment history &amp; receipts
+                    </span>
+                    <ArrowRight className="size-4 text-ink-400" aria-hidden="true" />
+                  </Link>
                   <Link
                     href="/dashboard/patient/records"
                     className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-surface-muted"
@@ -185,15 +211,44 @@ export function PatientOverview() {
                 </CardContent>
               </Card>
 
-              <div className="rounded-lg border border-border bg-surface-muted p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                  Payments
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Online payment is not enabled yet. Consultation fees are shown on every appointment
-                  and are settled at the visit or through the clinic.
-                </p>
-              </div>
+              <Card>
+                <CardHeader className="flex-row items-center justify-between gap-3">
+                  <CardTitle>Recent payments</CardTitle>
+                  <Link
+                    href="/dashboard/patient/payments"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                  >
+                    View all
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </CardHeader>
+                <CardContent>
+                  {data.payments.items.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-border-strong bg-surface-muted p-4 text-sm leading-relaxed text-muted-foreground">
+                      No payments yet. Pay a consultation fee through Stripe Checkout and the
+                      receipt appears here.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2.5">
+                      {data.payments.items.map((payment) => (
+                        <li
+                          key={payment._id}
+                          className="flex items-center justify-between gap-3 rounded-md border border-border px-3.5 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{payment.doctorName}</p>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
+                              {formatFee(payment.amount)} ·{" "}
+                              {formatDateTime(payment.paidAt ?? payment.createdAt)}
+                            </p>
+                          </div>
+                          <PaymentStatusBadge status={payment.status} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>

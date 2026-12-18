@@ -17,7 +17,9 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PlatformAnalytics } from "@/lib/api";
 import { getPlatformAnalytics } from "@/lib/endpoints";
-import { formatRating } from "@/lib/format";
+import Link from "next/link";
+
+import { formatFee, formatRating } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 
 function monthLabel(month: string): string {
@@ -86,16 +88,31 @@ export function AdminAnalytics() {
             />
           </div>
 
-          <div className="rounded-lg border border-border bg-surface-muted p-5">
-            <div className="flex items-start gap-3">
-              <Wallet className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden="true" />
-              <div>
-                <p className="text-sm font-semibold">Revenue analytics unavailable</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Online payment is excluded from this release, so no appointment carries a paid
-                  amount. Revenue metrics are marked unavailable instead of reporting a value.
-                </p>
+          <div className="rounded-lg border border-border bg-surface p-5 shadow-card">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-md bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-100">
+                  <Wallet className="size-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                    Verified revenue
+                  </p>
+                  <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
+                    {formatFee(data.revenue)}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                    Sum of paid appointments verified by Stripe&apos;s signed webhook. Pending,
+                    failed, cancelled, expired and refunded payments are excluded.
+                  </p>
+                </div>
               </div>
+              <Link
+                href="/dashboard/admin/payments"
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+              >
+                Audit transactions
+              </Link>
             </div>
           </div>
 

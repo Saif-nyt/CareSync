@@ -14,7 +14,7 @@ const highlights = [
 const steps = [
   { icon: Search, title: "Find a verified specialist", detail: "Filter by department, city or fee." },
   { icon: CalendarDays, title: "Pick a live slot", detail: "Availability comes straight from their schedule." },
-  { icon: MousePointerClick, title: "Request the appointment", detail: "Confirmed by the practitioner, no payment taken online." },
+  { icon: MousePointerClick, title: "Pay & confirm the slot", detail: "Secure card payment through Stripe Checkout." },
 ];
 
 /**
@@ -91,8 +91,8 @@ export function Hero() {
               </ol>
 
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                Online payment is not enabled yet. Appointments are confirmed by the practitioner and settled
-                at the visit or through the clinic.
+                Consultation fees are paid online through Stripe&apos;s hosted checkout. Every
+                appointment is still reviewed and confirmed by the practitioner.
               </p>
             </div>
 

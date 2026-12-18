@@ -32,7 +32,7 @@ const commitments: Commitment[] = [
     icon: Wallet,
     title: "No hidden charges",
     detail:
-      "Consultation fees are set on the practitioner profile and shown before you request a slot. Online payment is not enabled yet — nothing is charged on CareSync.",
+      "Consultation fees are set on the practitioner profile and shown before you pay. Payments run through Stripe's hosted checkout and count as paid only after Stripe's signed webhook verifies them.",
   },
   {
     icon: FileLock2,

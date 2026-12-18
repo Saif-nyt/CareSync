@@ -13,6 +13,7 @@ import {
   Star,
   Stethoscope,
   Users,
+  Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -41,6 +42,7 @@ export const PATIENT_NAV: DashboardNavItem[] = [
     label: "Appointments",
     icon: CalendarDays,
   },
+  { key: "payments", href: "/dashboard/patient/payments", label: "Payments", icon: Wallet },
   { key: "records", href: "/dashboard/patient/records", label: "Medical record", icon: FileText },
   { key: "saved", href: "/dashboard/patient/saved", label: "Saved specialists", icon: Star },
   SETTINGS_ITEM,
@@ -81,6 +83,7 @@ export const ADMIN_NAV: DashboardNavItem[] = [
     label: "Appointments",
     icon: CalendarDays,
   },
+  { key: "payments", href: "/dashboard/admin/payments", label: "Transactions", icon: Wallet },
   { key: "departments", href: "/dashboard/admin/departments", label: "Departments", icon: Building2 },
   { key: "analytics", href: "/dashboard/admin/analytics", label: "Analytics", icon: Activity },
   { key: "messages", href: "/dashboard/admin/messages", label: "Support inbox", icon: Inbox },

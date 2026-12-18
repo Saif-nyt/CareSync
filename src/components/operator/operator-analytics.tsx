@@ -11,7 +11,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { OperatorAnalytics } from "@/lib/api";
 import { getOperatorAnalytics } from "@/lib/endpoints";
-import { formatRating } from "@/lib/format";
+import { formatFee, formatRating } from "@/lib/format";
 import { useAuth } from "@/lib/session";
 import { useAsyncData } from "@/lib/use-async-data";
 
@@ -56,7 +56,7 @@ function DoctorAnalytics() {
     <DashboardShell
       workspace="operator"
       title="Analytics"
-      description="Appointment volume and patient ratings for your practice, calculated by the API from real appointments and reviews."
+      description="Appointment volume, patient ratings and verified revenue for your practice, calculated by the API from real appointments, reviews and Stripe-confirmed payments."
       actions={
         <Link href="/dashboard/operator/profile" className={buttonClasses({ variant: "outline", size: "md" })}>
           Professional profile
@@ -115,15 +115,21 @@ function DoctorAnalytics() {
             />
           </div>
 
-          <div className="rounded-lg border border-border bg-surface-muted p-5">
+          <div className="rounded-lg border border-border bg-surface p-5 shadow-card">
             <div className="flex items-start gap-3">
-              <Wallet className="mt-0.5 size-4 shrink-0 text-ink-500" aria-hidden="true" />
+              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-100">
+                <Wallet className="size-5" aria-hidden="true" />
+              </span>
               <div>
-                <p className="text-sm font-semibold">Revenue analytics unavailable</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                  Verified revenue
+                </p>
+                <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
+                  {formatFee(data.totals.revenue)}
+                </p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  Online payment is not enabled in CareSync yet, so appointments record no paid
-                  amounts. Revenue and payment analytics are intentionally marked unavailable rather
-                  than displaying a fabricated figure.
+                  Actual total of paid consultations confirmed by Stripe&apos;s signed webhook.
+                  Pending, failed, expired, cancelled and refunded payments are excluded.
                 </p>
               </div>
             </div>
@@ -178,7 +184,7 @@ function DoctorAnalytics() {
                             </div>
                           </td>
                           <td className="py-3 pr-4 tabular-nums">{row.completed}</td>
-                          <td className="py-3 text-xs text-muted-foreground">Unavailable</td>
+                          <td className="py-3 tabular-nums">{formatFee(row.revenue)}</td>
                         </tr>
                       ))}
                     </tbody>
