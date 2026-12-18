@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { CheckoutClient } from "@/components/checkout/checkout-client";
-import { Container } from "@/components/ui/container";
-import { Skeleton } from "@/components/ui/skeleton";
+import { CheckoutClient, CheckoutSkeleton } from "@/components/checkout/checkout-client";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -15,25 +13,6 @@ interface CheckoutPageProps {
   searchParams: Promise<{ appointmentId?: string | string[] }>;
 }
 
-function CheckoutPageFallback() {
-  return (
-    <Container className="py-12">
-      <div
-        className="mx-auto flex max-w-5xl flex-col gap-6"
-        aria-busy="true"
-        aria-label="Loading checkout"
-      >
-        <Skeleton className="h-4 w-52" />
-        <Skeleton className="h-10 w-80 max-w-full" />
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <Skeleton className="h-72 w-full rounded-lg" />
-          <Skeleton className="h-72 w-full rounded-lg" />
-        </div>
-      </div>
-    </Container>
-  );
-}
-
 async function CheckoutLoader({ searchParams }: CheckoutPageProps) {
   const resolved = await searchParams;
   const raw = resolved.appointmentId;
@@ -43,7 +22,7 @@ async function CheckoutLoader({ searchParams }: CheckoutPageProps) {
 
 export default function CheckoutPage({ searchParams }: CheckoutPageProps) {
   return (
-    <Suspense fallback={<CheckoutPageFallback />}>
+    <Suspense fallback={<CheckoutSkeleton />}>
       <CheckoutLoader searchParams={searchParams} />
     </Suspense>
   );
