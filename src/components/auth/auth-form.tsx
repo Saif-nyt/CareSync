@@ -220,7 +220,21 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
       return;
     }
 
-    await signIn.social({ provider: "google", callbackURL: "/" });
+    const { error } = await signIn.social({
+      provider: "google",
+      // Better Auth redirects back to this URL after the backend OAuth callback.
+      callbackURL: `${window.location.origin}/dashboard`,
+    });
+
+    if (error) {
+      toast({
+        tone: "error",
+        title: "Could not continue with Google",
+        description:
+          error.message ||
+          "Google sign-in could not be started. If you registered with email and password, sign in with your password instead.",
+      });
+    }
   }
 
   return (

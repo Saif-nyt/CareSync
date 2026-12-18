@@ -45,8 +45,13 @@ export interface DoctorSearchParams {
   limit?: number;
 }
 
-export const searchDoctors = (params: DoctorSearchParams) =>
-  apiRequest<Paginated<DoctorSummary>>(`/api/doctors/search${toQuery(params as never)}`);
+export const searchDoctors = (
+  params: DoctorSearchParams,
+  options: { signal?: AbortSignal } = {},
+) =>
+  apiRequest<Paginated<DoctorSummary>>(`/api/doctors/search${toQuery(params as never)}`, {
+    signal: options.signal,
+  });
 
 export const getDoctor = (id: string) => apiRequest<DoctorSummary>(`/api/doctors/${id}`);
 

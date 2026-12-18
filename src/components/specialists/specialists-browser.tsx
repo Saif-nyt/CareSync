@@ -62,23 +62,29 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
 
     async function run() {
       try {
-        const data = await searchDoctors({
-          q: debouncedQuery || undefined,
-          department: department || undefined,
-          location: location || undefined,
-          maxFee: maxFee ? Number(maxFee) : undefined,
-          sort,
-          page,
-          limit: PAGE_SIZE,
-        });
+        const data = await searchDoctors(
+          {
+            q: debouncedQuery || undefined,
+            department: department || undefined,
+            location: location || undefined,
+            maxFee: maxFee ? Number(maxFee) : undefined,
+            sort,
+            page,
+            limit: PAGE_SIZE,
+          },
+          { signal: controller.signal },
+        );
         if (!active) return;
         setResult(data);
         setError(null);
       } catch (cause) {
-        if (!active) return;
+        // Ignore superseded/aborted requests so stale pages can never overwrite
+        // the current filter's result set.
+        if (!active || controller.signal.aborted) return;
         setError(cause instanceof ApiError ? cause.message : "Search failed.");
       } finally {
         if (active) setIsLoading(false);
@@ -92,8 +98,19 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [debouncedQuery, department, location, maxFee, sort, page, reloadKey]);
+
+  // If the eligible result set shrinks (e.g. a doctor is suspended while the
+  // user is on a later page), step back to the last valid page.
+  useEffect(() => {
+    if (!isLoading && result && page > result.totalPages) {
+      // Derived correction after a server response, not a render-time loop.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPage(result.totalPages);
+    }
+  }, [isLoading, result, page]);
 
   const hasFilters = Boolean(query || department || location || maxFee);
 
@@ -221,7 +238,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
         </div>
       </aside>
 
-      <div>
+      <div aria-busy={isLoading}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
             {isLoading ? (
