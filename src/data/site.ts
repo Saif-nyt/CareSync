@@ -17,7 +17,7 @@ export const primaryNav: NavLink[] = [
   { label: "Clinics", href: "/clinics", available: true },
   { label: "Departments", href: "/departments", available: true },
   { label: "How It Works", href: "/#how-it-works", available: true },
-  { label: "AI Health Assistant", href: "/assistant", available: true },
+  { label: "AI Assistant", href: "/assistant", available: true },
 ];
 
 export const footerNav: { title: string; links: NavLink[] }[] = [

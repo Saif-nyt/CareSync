@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LogOut, Menu as MenuIcon, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu as MenuIcon, MessageCircle, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -71,31 +71,85 @@ export function MobileNav() {
           id="mobile-nav-panel"
           className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-border bg-surface p-4 shadow-popover animate-scale-in"
         >
-          <nav aria-label="Primary" className="flex flex-col">
-            {primaryNav.map((link) =>
-              link.available ? (
+          <nav aria-label="Primary" className="flex flex-col gap-0.5">
+            {primaryNav.map((link) => {
+              const isAssistant = link.href === "/assistant";
+              const isActive =
+                link.available &&
+                (isAssistant
+                  ? pathname === "/assistant" || pathname.startsWith("/assistant/")
+                  : link.href === pathname);
+
+              if (!link.available) {
+                return (
+                  <button
+                    key={link.href}
+                    type="button"
+                    aria-disabled="true"
+                    onClick={() => comingSoon(link.label)}
+                    className="flex items-center justify-between rounded-md px-3 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-muted"
+                  >
+                    {link.label}
+                    <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-ink-600 dark:bg-ink-800 dark:text-ink-300">
+                      Soon
+                    </span>
+                  </button>
+                );
+              }
+
+              if (isAssistant) {
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "mt-1.5 flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2.5 text-sm font-semibold shadow-sm",
+                      "transition-[background-color,border-color,color] duration-150",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
+                      "active:bg-primary-100 dark:active:bg-primary-900",
+                      isActive
+                        ? "border-primary-600 bg-primary-600 text-white hover:border-primary-700 hover:bg-primary-700"
+                        : "border-primary-200 bg-primary-50/80 text-primary-900 hover:border-primary-300 hover:bg-primary-50 dark:border-primary-800 dark:bg-primary-950/60 dark:text-primary-100 dark:hover:border-primary-700 dark:hover:bg-primary-950",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "relative grid size-9 shrink-0 place-items-center rounded-full",
+                        isActive ? "bg-white/15 text-white" : "bg-primary-600 text-white",
+                      )}
+                      aria-hidden="true"
+                    >
+                      <MessageCircle className="size-4" />
+                      <Sparkles className="absolute -right-0.5 -top-0.5 size-2.5 text-accent-200" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{link.label}</span>
+                    <ArrowRight
+                      className={cn("size-4 shrink-0", isActive ? "text-white/80" : "text-primary-600 dark:text-primary-300")}
+                      aria-hidden="true"
+                    />
+                  </Link>
+                );
+              }
+
+              return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
+                  onClick={() => setOpen(false)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "rounded-md px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
+                    isActive
+                      ? "bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"
+                      : "text-foreground hover:bg-surface-muted",
+                  )}
                 >
                   {link.label}
                 </Link>
-              ) : (
-                <button
-                  key={link.href}
-                  type="button"
-                  aria-disabled="true"
-                  onClick={() => comingSoon(link.label)}
-                  className="flex items-center justify-between rounded-md px-3 py-3 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-muted"
-                >
-                  {link.label}
-                  <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-ink-600 dark:bg-ink-800 dark:text-ink-300">
-                    Soon
-                  </span>
-                </button>
-              ),
-            )}
+              );
+            })}
           </nav>
 
           <div className="my-3 h-px bg-border" />
