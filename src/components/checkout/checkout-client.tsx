@@ -40,7 +40,7 @@ import {
 import { useAuth } from "@/lib/session";
 import { describeError, useAsyncData } from "@/lib/use-async-data";
 
-export function CheckoutSkeleton() {
+function CheckoutSkeleton() {
   return (
     <div
       className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-8"
