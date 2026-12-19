@@ -9,6 +9,9 @@ import {
   type AdminUser,
   type Appointment,
   type AppointmentPaymentsResponse,
+  type AssistantChatResult,
+  type AssistantConversation,
+  type AssistantConversationDetail,
   type AuditLog,
   type CheckoutSession,
   type ClinicalRecord,
@@ -349,3 +352,21 @@ export const requestOperatorAccess = (providerType: "DOCTOR" | "CLINIC") =>
     "/api/account/operator-request",
     { method: "POST", body: { providerType } },
   );
+
+/* ------------------------------------------------------------ AI assistant */
+
+export const listAssistantConversations = () =>
+  apiRequest<{ items: AssistantConversation[] }>("/api/assistant/conversations");
+
+export const getAssistantConversation = (id: string) =>
+  apiRequest<AssistantConversationDetail>(
+    `/api/assistant/conversations/${encodeURIComponent(id)}`,
+  );
+
+export const sendAssistantMessage = (body: { conversationId?: string; message: string }) =>
+  apiRequest<AssistantChatResult>("/api/assistant/chat", { method: "POST", body });
+
+export const deleteAssistantConversation = (id: string) =>
+  apiRequest<{ id: string }>(`/api/assistant/conversations/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });

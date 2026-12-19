@@ -64,13 +64,22 @@ characters, at least one uppercase and one lowercase letter).
   suspension, department management, appointment oversight, transaction audit, platform analytics,
   support inbox and audit log.
 - **Profile settings** — account details, bio, phone and avatar upload with honest error reporting.
+- **AI Health Assistant** — a patient-only chat workspace at `/assistant` (also linked from the
+  primary navigation and patient dashboard) backed by the CareSync API's Gemini integration.
+  Features a welcome state with suggested prompts, conversation history with owner-only delete
+  confirmation, multi-turn context, typing indicator, auto-scroll, keyboard-friendly composer,
+  retry actions for transient failures, a distinct urgent-guidance treatment for possible
+  emergencies, edit-message handling for safety-blocked replies, an explicit "Not sent" state for
+  failed optimistic messages, a standing medical disclaimer and responsive desktop/mobile
+  layouts. The browser never sees `GEMINI_API_KEY`; all provider calls go through the Express API.
 - **UX & accessibility** — responsive layout from 375px upward, visible focus states, semantic
   landmarks, accessible dialogs, loading/empty/error states everywhere, toasts instead of browser
   `alert`/`confirm`/`prompt`, and reduced-motion-friendly interaction styling.
 - **Accuracy** — payments are confirmed only by the backend after Stripe's signed webhook verifies
   them; pending, failed, cancelled, expired and refunded transactions are clearly distinguished and
-  never counted as revenue. The AI health assistant remains intentionally out of scope; no
-  fabricated metrics or AI data are shown.
+  never counted as revenue. AI replies come only from the real backend/Gemini call or the backend's
+  deterministic emergency safety net — there are no mock answers, hardcoded fallbacks or fabricated
+  metrics.
 
 ---
 
@@ -83,6 +92,9 @@ characters, at least one uppercase and one lowercase letter).
 - **Zod** shared validation
 - **Lucide** icons
 - **Stripe-hosted Checkout** (redirect flow — Stripe SDK and secrets live only in the Express API)
+- **Google Gemini via the Express API** (`@google/genai` Interactions API — the SDK and
+  `GEMINI_API_KEY` live only in the backend; this frontend calls `/api/assistant/*` with the
+  Better Auth session)
 
 ---
 
@@ -114,6 +126,9 @@ NEXT_PUBLIC_AUTH_URL=http://localhost:5001
 browser. Never put server secrets in `NEXT_PUBLIC_*` variables. Stripe keys are configured in the
 API repository's `.env` (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`); the frontend only needs the
 API origin because it redirects to the Stripe Checkout URL returned by `POST /api/payments/checkout`.
+The same applies to the AI Health Assistant: `GEMINI_API_KEY`, `GEMINI_MODEL` and related settings
+belong only in the API's `.env`. This frontend never imports `@google/genai` and never receives the
+Gemini key — it calls the authenticated `/api/assistant/*` endpoints on the API origin.
 
 ### 3. Run the app
 

@@ -7,6 +7,7 @@ import {
   FileText,
   Pill,
   Search,
+  Sparkles,
   Star,
   Wallet,
 } from "lucide-react";
@@ -168,6 +169,16 @@ export function PatientOverview() {
                   <CardTitle>Quick links</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2">
+                  <Link
+                    href="/assistant"
+                    className="flex items-center justify-between rounded-md border border-primary-200 bg-primary-50/60 px-4 py-3 text-sm font-medium text-primary-900 transition-colors hover:bg-primary-50 dark:border-primary-900 dark:bg-primary-950/40 dark:text-primary-100 dark:hover:bg-primary-950"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Sparkles className="size-4 text-primary-600 dark:text-primary-300" aria-hidden="true" />
+                      Ask the AI Health Assistant
+                    </span>
+                    <ArrowRight className="size-4 text-primary-600 dark:text-primary-300" aria-hidden="true" />
+                  </Link>
                   <Link
                     href="/dashboard/patient/payments"
                     className="flex items-center justify-between rounded-md border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-surface-muted"

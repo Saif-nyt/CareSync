@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Settings,
   ShieldCheck,
+  Sparkles,
   Star,
   Stethoscope,
   Users,
@@ -45,6 +46,12 @@ export const PATIENT_NAV: DashboardNavItem[] = [
   { key: "payments", href: "/dashboard/patient/payments", label: "Payments", icon: Wallet },
   { key: "records", href: "/dashboard/patient/records", label: "Medical record", icon: FileText },
   { key: "saved", href: "/dashboard/patient/saved", label: "Saved specialists", icon: Star },
+  {
+    key: "assistant",
+    href: "/assistant",
+    label: "AI Health Assistant",
+    icon: Sparkles,
+  },
   SETTINGS_ITEM,
 ];
 

@@ -3,7 +3,7 @@
 import { ArrowLeft, Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/ui/avatar";
@@ -16,6 +16,7 @@ import {
   CLINIC_NAV,
   type DashboardNavItem,
 } from "@/components/dashboard/dashboard-nav";
+import { authClient } from "@/lib/auth-client";
 import { ROLE_HOME, ROLE_LABELS, VERIFICATION_COPY, type Role } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -89,27 +90,37 @@ export function DashboardShell({ workspace, title, description, actions, childre
   const actualRole = user?.role ?? null;
   const isAllowed = !requiredRole || actualRole === requiredRole;
 
-  const sessionCheckStarted = useRef(false);
-  const [sessionConfirmedMissing, setSessionConfirmedMissing] = useState(false);
-
   useEffect(() => {
     if (isPending || user) return;
 
-    // The session cache can briefly lag right after sign-up or sign-in, so
-    // confirm with the API once before sending someone to the sign-in page.
-    if (sessionCheckStarted.current) {
-      setSessionConfirmedMissing(true);
-      return;
-    }
-    sessionCheckStarted.current = true;
-    void refetch();
-  }, [isPending, user, refetch]);
+    let active = true;
 
-  useEffect(() => {
-    if (isPending || user || !sessionConfirmedMissing) return;
-    const next = `${window.location.pathname}${window.location.search}`;
-    router.replace(`/login?next=${encodeURIComponent(next)}`);
-  }, [isPending, user, sessionConfirmedMissing, router]);
+    void (async () => {
+      try {
+        // Confirm with the API instead of trusting cached session state: the
+        // session cache can lag right after sign-in, and Cache Components may
+        // restore this route after a guest redirect, so a stale "missing"
+        // state must never bounce an authenticated user back to sign-in.
+        const session = await authClient.getSession();
+        if (!active) return;
+
+        if (session?.data?.user) {
+          await refetch();
+          return;
+        }
+      } catch {
+        if (!active) return;
+      }
+
+      if (!active) return;
+      const next = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(next)}`);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [isPending, user, refetch, router]);
 
   if (isPending) {
     return (
@@ -134,7 +145,7 @@ export function DashboardShell({ workspace, title, description, actions, childre
       <Container className="py-14">
         <div className="mx-auto flex max-w-md flex-col items-center gap-3 text-center">
           <Loader2 className="size-6 animate-spin text-primary-600" aria-hidden="true" />
-          <p className="text-sm text-muted-foreground">Redirecting to sign in…</p>
+          <p className="text-sm text-muted-foreground">Checking your session…</p>
         </div>
       </Container>
     );

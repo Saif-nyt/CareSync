@@ -464,6 +464,37 @@ export interface ContactTicket {
   createdAt: string;
 }
 
+/* ---------------------------------------------------------- AI assistant */
+
+export interface AssistantConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messageCount: number;
+}
+
+export interface AssistantMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  kind: "standard" | "emergency";
+  emergency: boolean;
+  createdAt: string;
+}
+
+export interface AssistantChatResult {
+  conversation: AssistantConversation;
+  /** The user message and assistant reply created by this turn. */
+  messages: [AssistantMessage, AssistantMessage];
+  emergency: boolean;
+}
+
+export interface AssistantConversationDetail {
+  conversation: AssistantConversation;
+  messages: AssistantMessage[];
+}
+
 /** Builds a query string from defined, non-empty values only. */
 export function toQuery(params: Record<string, string | number | boolean | undefined>): string {
   const search = new URLSearchParams();
