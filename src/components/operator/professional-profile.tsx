@@ -311,7 +311,7 @@ export function ProfessionalProfile() {
               {verificationStatus === "VERIFIED" && profile ? (
                 <Link
                   href={`/specialists/${profile._id}`}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
                 >
                   View public listing
                   <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -674,7 +674,7 @@ export function ProfessionalProfile() {
                       href={credential.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
                     >
                       Open document
                       <ExternalLink className="size-3.5" aria-hidden="true" />

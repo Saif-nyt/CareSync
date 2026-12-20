@@ -39,6 +39,8 @@ interface DashboardShellProps {
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
+  /** Fill the viewport below the site header (used by chat workspaces). */
+  fillViewport?: boolean;
 }
 
 function NavList({
@@ -98,7 +100,7 @@ function ActiveNav({ items, onNavigate }: { items: DashboardNavItem[]; onNavigat
  * the same card becomes an off-canvas drawer opened from a workspace bar,
  * with backdrop, scroll lock, focus trap and Escape/route-change dismissal.
  */
-export function DashboardShell({ workspace, title, description, actions, children }: DashboardShellProps) {
+export function DashboardShell({ workspace, title, description, actions, children, fillViewport = false }: DashboardShellProps) {
   const pathname = usePathname();
   const { user, isPending, refetch } = useAuth();
   const router = useRouter();
@@ -275,9 +277,21 @@ export function DashboardShell({ workspace, title, description, actions, childre
     : home.workspaceLabel;
 
   return (
-    <Container className="py-8 sm:py-10">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
-        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+    <Container
+      className={cn(
+        fillViewport
+          ? "flex h-[calc(100dvh-4rem)] min-h-[28rem] flex-col py-2 sm:py-3 lg:py-6"
+          : "py-8 sm:py-10",
+      )}
+    >
+      <div
+        className={cn(
+          fillViewport
+            ? "flex min-h-0 flex-1 flex-col gap-3 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-8"
+            : "grid grid-cols-1 gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8",
+        )}
+      >
+        <aside className={cn("min-w-0 lg:sticky lg:top-24 lg:self-start", fillViewport && "max-lg:shrink-0")}>
           <button
             ref={navTriggerRef}
             type="button"
@@ -361,8 +375,13 @@ export function DashboardShell({ workspace, title, description, actions, childre
           </div>
         </aside>
 
-        <div className="min-w-0">
-          <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className={cn("min-w-0", fillViewport && "flex min-h-0 flex-1 flex-col")}>
+          <header
+            className={cn(
+              "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
+              fillViewport && "max-lg:sr-only lg:shrink-0",
+            )}
+          >
             <div>
               <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
               {description ? (
@@ -372,7 +391,14 @@ export function DashboardShell({ workspace, title, description, actions, childre
             {actions ? <div className="shrink-0">{actions}</div> : null}
           </header>
 
-          <div className="mt-6">{children}</div>
+          <div
+            className={cn(
+              "mt-6",
+              fillViewport && "flex min-h-0 flex-1 flex-col max-lg:mt-0 lg:mt-4",
+            )}
+          >
+            {children}
+          </div>
         </div>
       </div>
     </Container>

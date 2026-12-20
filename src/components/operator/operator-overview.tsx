@@ -246,7 +246,7 @@ function DoctorOverview() {
                     <CardTitle>Upcoming appointments</CardTitle>
                     <Link
                       href="/dashboard/operator/queue"
-                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
                     >
                       Open queue
                       <ArrowRight className="size-3.5" aria-hidden="true" />

@@ -471,7 +471,7 @@ function Welcome({
   disabled: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 px-2 py-6 text-center">
+    <div className="flex min-h-full w-full shrink-0 flex-col items-center justify-center gap-5 px-2 py-6 text-center">
       <span className="grid size-12 place-items-center rounded-full bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
         <Sparkles className="size-6" aria-hidden="true" />
       </span>
@@ -496,7 +496,7 @@ function Welcome({
               type="button"
               disabled={disabled}
               onClick={() => onSuggestion(suggestion)}
-              className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-55 sm:min-h-0 dark:text-ink-200 dark:hover:bg-primary-950 dark:hover:text-primary-200"
+              className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-55 xl:min-h-0 dark:text-ink-200 dark:hover:bg-primary-950 dark:hover:text-primary-200"
             >
               {suggestion}
             </button>
@@ -628,6 +628,7 @@ export function AssistantChat() {
       workspace="patient"
       title="AI Health Assistant"
       description="Ask general health questions and get plain-language guidance. The assistant cannot diagnose conditions, prescribe medicines, or replace a qualified clinician."
+      fillViewport
     >
       <AssistantWorkspace />
     </DashboardShell>
@@ -714,12 +715,16 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
     el.style.height = `${Math.min(el.scrollHeight, 144)}px`;
   }, [input]);
 
-  /* Keep the newest message in view. */
+  /* Keep the newest message in view; start a new/empty conversation at the welcome prompt. */
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+    const showWelcome = messages.length === 0 && !pending && !isSending && !isConversationLoading;
+    el.scrollTo({
+      top: showWelcome ? 0 : el.scrollHeight,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
   }, [messages.length, pending, isSending, isConversationLoading]);
 
   async function selectConversation(id: string, force = false) {
@@ -878,23 +883,22 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
     onRequestDelete: (conversation: AssistantConversation) => setDeleteTarget(conversation),
   };
 
-  const logHeight = embedded
-    ? "min-h-0 flex-1"
-    : "h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)]";
+  const logHeight = "min-h-0 flex-1";
   const logPadding = embedded ? "px-4 py-3 sm:px-5" : "px-4 py-5 sm:px-6";
+  const logHiddenClass = historyOpen ? (embedded ? "hidden" : "hidden md:flex") : undefined;
 
   return (
     <>
       <Card
         className={cn(
-          "overflow-hidden",
-          embedded && "flex min-h-0 flex-1 flex-col rounded-none border-0 shadow-none transition-none",
+          "flex min-h-0 flex-1 flex-col overflow-hidden",
+          embedded && "rounded-none border-0 shadow-none transition-none",
         )}
       >
-        <div className={cn("flex flex-col", embedded ? "min-h-0 flex-1" : "md:flex-row")}>
+        <div className={cn("flex min-h-0 flex-1 flex-col", !embedded && "md:flex-row")}>
           <aside
             className={cn(
-              "hidden w-64 shrink-0 border-r border-border bg-surface-muted",
+              "hidden w-64 min-h-0 shrink-0 overflow-y-auto overscroll-contain border-r border-border bg-surface-muted",
               !embedded && "md:block",
             )}
           >
@@ -902,7 +906,7 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
           </aside>
 
           <section
-            className={cn("flex min-w-0 flex-1 flex-col", embedded && "min-h-0")}
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
             aria-label="Chat"
           >
             <div className="flex shrink-0 flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -957,9 +961,8 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
               <div
                 id="assistant-mobile-history"
                 className={cn(
-                  "shrink-0 border-b border-border bg-surface-muted",
+                  "min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-border bg-surface-muted",
                   !embedded && "md:hidden",
-                  embedded && "max-h-[40%] overflow-y-auto overscroll-contain",
                 )}
               >
                 <HistoryList {...historyProps} />
@@ -977,12 +980,16 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
             </div>
 
             {isInitialLoading ? (
-              <div className={cn(logHeight, logPadding, "overflow-hidden")} role="status" aria-live="polite">
+              <div
+                className={cn(logHeight, logPadding, "overflow-hidden", logHiddenClass)}
+                role="status"
+                aria-live="polite"
+              >
                 <ChatSkeleton />
                 <span className="sr-only">Loading your conversations…</span>
               </div>
             ) : initialError && conversations.length === 0 ? (
-              <div className={cn(logHeight, logPadding, "flex items-center")}>
+              <div className={cn(logHeight, logPadding, "flex items-center", logHiddenClass)}>
                 <ErrorPanel className="w-full" message={initialError} onRetry={retryInitialLoad} />
               </div>
             ) : (
@@ -993,7 +1000,12 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
                 aria-relevant="additions text"
                 aria-busy={isSending}
                 aria-label="Conversation messages"
-                className={cn(logHeight, logPadding, "flex flex-col gap-5 overflow-y-auto overscroll-contain")}
+                className={cn(
+                  logHeight,
+                  logPadding,
+                  "flex flex-col gap-5 overflow-y-auto overscroll-contain",
+                  logHiddenClass,
+                )}
               >
                 {isConversationLoading ? (
                   <ChatSkeleton />
@@ -1050,7 +1062,7 @@ export function AssistantWorkspace({ embedded = false }: { embedded?: boolean })
                     onKeyDown={handleKeyDown}
                     maxLength={MAX_MESSAGE_LENGTH}
                     placeholder="Ask a health question…"
-                    className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-1.5 text-base sm:min-h-10 leading-relaxed text-foreground outline-none placeholder:text-ink-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                    className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-1.5 text-base xl:min-h-10 leading-relaxed text-foreground outline-none placeholder:text-ink-400 disabled:cursor-not-allowed disabled:opacity-60 xl:text-sm"
                   />
                   <Button
                     type="submit"

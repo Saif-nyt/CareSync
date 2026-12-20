@@ -389,7 +389,7 @@ export function PaymentSuccess({ sessionId, appointmentId }: PaymentSuccessProps
                           type="button"
                           onClick={() => void copyReference(reference)}
                           aria-label="Copy payment reference"
-                          className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                          className="inline-flex size-11 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 xl:size-8"
                         >
                           <Copy className="size-3.5" aria-hidden="true" />
                         </button>

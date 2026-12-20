@@ -42,7 +42,7 @@ export async function SiteFooter() {
                   Appointment helpline{" "}
                   <a
                     href={`tel:${contactDetails.appointmentHelpline.replace(/\s+/g, "")}`}
-                    className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline sm:min-h-0"
+                    className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline xl:min-h-0"
                   >
                     {contactDetails.appointmentHelpline}
                   </a>
@@ -52,7 +52,7 @@ export async function SiteFooter() {
                 <Mail className="mt-0.5 size-4 shrink-0 text-primary-600" aria-hidden="true" />
                 <a
                   href={`mailto:${contactDetails.supportEmail}`}
-                  className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline sm:min-h-0"
+                  className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline xl:min-h-0"
                 >
                   {contactDetails.supportEmail}
                 </a>
@@ -71,7 +71,7 @@ export async function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="grid size-11 place-items-center rounded-md border border-border bg-surface text-ink-600 transition-colors hover:border-primary-300 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:size-9 dark:text-ink-300"
+                    className="grid size-11 place-items-center rounded-md border border-border bg-surface text-ink-600 transition-colors hover:border-primary-300 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 xl:size-9 dark:text-ink-300"
                   >
                     <SocialIcon name={social.icon as SocialIconName} className="size-4" />
                   </a>
@@ -88,7 +88,7 @@ export async function SiteFooter() {
                   <li key={`${group.title}-${link.href}-${link.label}`}>
                     <Link
                       href={link.href}
-                      className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-0"
+                      className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline xl:min-h-0"
                     >
                       {link.label}
                     </Link>

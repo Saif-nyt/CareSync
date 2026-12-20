@@ -198,7 +198,7 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                   </h2>
                   <Link
                     href={`/specialists/${appointment.doctorId}`}
-                    className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                    className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
                   >
                     View specialist profile
                   </Link>

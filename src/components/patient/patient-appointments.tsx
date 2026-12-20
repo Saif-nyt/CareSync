@@ -64,8 +64,8 @@ export function PatientAppointments() {
               onClick={() => selectScope(key)}
               className={
                 scope === key
-                  ? "inline-flex min-h-11 items-center rounded-md bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-sm sm:min-h-0"
-                  : "inline-flex min-h-11 items-center rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-0"
+                  ? "inline-flex min-h-11 items-center rounded-md bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-sm xl:min-h-0"
+                  : "inline-flex min-h-11 items-center rounded-md px-3.5 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground xl:min-h-0"
               }
             >
               {scopeLabels[key]}

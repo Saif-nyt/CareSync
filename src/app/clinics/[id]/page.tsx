@@ -58,13 +58,13 @@ async function ClinicDetailView({ params }: ClinicPageProps) {
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 sm:min-h-0 sm:px-0">
+                <Link href="/" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 xl:min-h-0 sm:px-0">
                   Home
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/clinics" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 sm:min-h-0 sm:px-0">
+                <Link href="/clinics" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 xl:min-h-0 sm:px-0">
                   Clinics
                 </Link>
               </li>

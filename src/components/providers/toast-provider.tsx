@@ -116,7 +116,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded text-ink-400 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:-mr-1 sm:-mt-1 sm:size-8"
+                className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded text-ink-400 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:-mr-1 sm:-mt-1 xl:size-8"
                 aria-label={`Dismiss notification: ${item.title}`}
               >
                 <X className="size-4" aria-hidden="true" />

@@ -57,7 +57,7 @@ export default function LoginPage() {
 
           <p className="mt-6 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
             Practitioner or clinic?{" "}
-            <Link href="/register?type=doctor" className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline sm:min-h-0">
+            <Link href="/register?type=doctor" className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline xl:min-h-0">
               Register your practice
             </Link>
             . Accounts are reviewed before listings go live.

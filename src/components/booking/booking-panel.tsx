@@ -360,7 +360,7 @@ export function BookingPanel({
           rows={2}
           maxLength={500}
           placeholder="Briefly describe your symptoms or the reason for this consultation."
-          className="mt-1.5 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25 sm:text-sm"
+          className="mt-1.5 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25 xl:text-sm"
         />
       </div>
 

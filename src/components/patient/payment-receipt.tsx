@@ -106,7 +106,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
           <Link
             href="/dashboard/patient/payments"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-0"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground xl:min-h-0"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Payment history
@@ -134,7 +134,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href="/dashboard/patient/payments"
-            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-0"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground xl:min-h-0"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Payment history
@@ -305,7 +305,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
                 Questions about this payment?{" "}
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-300"
+                  className="inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-300"
                 >
                   Contact support
                 </Link>

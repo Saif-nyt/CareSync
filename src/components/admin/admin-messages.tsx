@@ -97,7 +97,7 @@ export function AdminMessages() {
                 aria-selected={filter === option.value}
                 onClick={() => setFilter(option.value)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium sm:min-h-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
+                  "inline-flex min-h-11 items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium xl:min-h-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
                   filter === option.value
                     ? "bg-surface font-semibold text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground",
@@ -159,7 +159,7 @@ export function AdminMessages() {
                     href={`mailto:${ticket.email}?subject=${encodeURIComponent(
                       `Re: ${ticket.subject}`,
                     )}`}
-                    className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                    className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
                   >
                     <Mail className="size-3.5" aria-hidden="true" />
                     {ticket.email}

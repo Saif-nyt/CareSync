@@ -7,7 +7,7 @@ export function Input({ className, type = "text", ...props }: ComponentProps<"in
     <input
       type={type}
       className={cn(
-        "h-11 w-full rounded-md border border-border-strong bg-surface px-3.5 text-base text-foreground sm:text-sm",
+        "h-11 w-full rounded-md border border-border-strong bg-surface px-3.5 text-base text-foreground xl:text-sm",
         "placeholder:text-ink-400",
         "transition-colors duration-150 hover:border-ink-400",
         "focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25",
@@ -24,7 +24,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cn(
-        "min-h-28 w-full rounded-md border border-border-strong bg-surface px-3.5 py-2.5 text-base text-foreground sm:text-sm",
+        "min-h-28 w-full rounded-md border border-border-strong bg-surface px-3.5 py-2.5 text-base text-foreground xl:text-sm",
         "placeholder:text-ink-400",
         "transition-colors duration-150 hover:border-ink-400",
         "focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25",
@@ -40,7 +40,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
   return (
     <select
       className={cn(
-        "h-11 w-full appearance-none rounded-md border border-border-strong bg-surface bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat px-3.5 pr-10 text-base text-foreground sm:text-sm",
+        "h-11 w-full appearance-none rounded-md border border-border-strong bg-surface bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat px-3.5 pr-10 text-base text-foreground xl:text-sm",
         "transition-colors duration-150 hover:border-ink-400",
         "focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25",
         className,

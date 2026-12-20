@@ -89,7 +89,7 @@ async function DepartmentsList() {
                 </span>
                 <Link
                   href={{ pathname: "/specialists", query: { department: department.slug } }}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:min-h-0 dark:text-primary-400"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 xl:min-h-0 dark:text-primary-400"
                 >
                   View specialists
                   <ArrowRight className="size-4" aria-hidden="true" />

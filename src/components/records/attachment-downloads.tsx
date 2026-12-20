@@ -59,7 +59,7 @@ export function AttachmentDownloads({ attachments }: { attachments: RecordAttach
             type="button"
             onClick={() => void download(item)}
             disabled={busyId === item.id}
-            className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60 sm:min-h-0"
+            className="inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60 xl:min-h-0"
           >
             {busyId === item.id ? (
               <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden="true" />

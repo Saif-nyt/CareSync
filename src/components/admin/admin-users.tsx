@@ -304,7 +304,7 @@ export function AdminUsers() {
                             if (nextRole === user.role) return;
                             openAction({ kind: "ROLE", user, role: nextRole });
                           }}
-                          className="h-11 w-40 text-base sm:h-9 sm:text-sm"
+                          className="h-11 w-40 text-base xl:h-9 xl:text-sm"
                         >
                           {ROLE_OPTIONS.map((role) => (
                             <option key={role} value={role}>

@@ -109,7 +109,7 @@ export function AdminAnalytics() {
               </div>
               <Link
                 href="/dashboard/admin/payments"
-                className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline xl:min-h-0 dark:text-primary-400"
               >
                 Audit transactions
               </Link>

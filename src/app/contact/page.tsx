@@ -59,7 +59,7 @@ export default function ContactPage() {
             <CardContent className="flex flex-col gap-1.5">
               <a
                 href={`tel:${contactDetails.appointmentHelpline.replace(/\s+/g, "")}`}
-                className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight underline-offset-4 hover:underline sm:min-h-0"
+                className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight underline-offset-4 hover:underline xl:min-h-0"
               >
                 {contactDetails.appointmentHelpline}
               </a>
@@ -86,7 +86,7 @@ export default function ContactPage() {
                 <div className="rounded-md bg-white/70 p-3 dark:bg-black/20">
                   <dt className="text-xs">Ambulance</dt>
                   <dd className="text-lg font-semibold tracking-tight">
-                    <a href="tel:999" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline sm:mx-0 sm:min-h-0 sm:px-0">
+                    <a href="tel:999" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline sm:mx-0 xl:min-h-0 sm:px-0">
                       {contactDetails.emergencyAmbulance}
                     </a>
                   </dd>
@@ -94,7 +94,7 @@ export default function ContactPage() {
                 <div className="rounded-md bg-white/70 p-3 dark:bg-black/20">
                   <dt className="text-xs">National health line</dt>
                   <dd className="text-lg font-semibold tracking-tight">
-                    <a href="tel:16263" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline sm:mx-0 sm:min-h-0 sm:px-0">
+                    <a href="tel:16263" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:underline sm:mx-0 xl:min-h-0 sm:px-0">
                       {contactDetails.nationalHealthLine}
                     </a>
                   </dd>
@@ -113,7 +113,7 @@ export default function ContactPage() {
             <CardContent className="flex flex-col gap-3 text-sm">
               <a
                 href={`mailto:${contactDetails.supportEmail}`}
-                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline sm:min-h-0"
+                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline xl:min-h-0"
               >
                 {contactDetails.supportEmail}
               </a>
