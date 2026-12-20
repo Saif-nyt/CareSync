@@ -161,7 +161,7 @@ export function Menu({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute z-50 mt-2 max-h-[min(70dvh,calc(100dvh-5.5rem))] w-64 max-w-[calc(100vw-1rem)] origin-top overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-1.5 shadow-popover animate-scale-in",
+            "absolute z-50 mt-2 max-h-[min(70dvh,calc(100dvh-5.5rem))] w-60 max-w-[calc(100vw-1rem)] origin-top sm:w-64 overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-1.5 shadow-popover animate-scale-in",
             align === "end" ? "right-0" : "left-0",
           )}
         >

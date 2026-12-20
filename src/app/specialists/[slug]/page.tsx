@@ -122,7 +122,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0">
+                <Link href="/" className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 sm:min-h-0 sm:px-0">
                   Home
                 </Link>
               </li>
@@ -130,7 +130,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
               <li>
                 <Link
                   href="/specialists"
-                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
+                  className="-mx-2 inline-flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline sm:mx-0 sm:min-h-0 sm:px-0"
                 >
                   Specialists
                 </Link>
@@ -170,7 +170,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                 {department ? (
                   <Link
                     href={{ pathname: "/specialists", query: { department: department.slug } }}
-                    className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                    className="inline-flex min-h-11 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:min-h-0"
                   >
                     <Badge tone="primary">{department.name}</Badge>
                   </Link>

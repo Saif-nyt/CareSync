@@ -474,7 +474,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
               type="checkbox"
               checked={rememberMe}
               onChange={(event) => setRememberMe(event.target.checked)}
-              className="size-5 rounded border-border-strong text-primary-600 focus:ring-2 focus:ring-primary-500/40"
+              className="size-6 rounded border-border-strong sm:size-4 text-primary-600 focus:ring-2 focus:ring-primary-500/40"
             />
             Keep me signed in on this device
           </label>
