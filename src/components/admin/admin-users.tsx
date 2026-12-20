@@ -267,7 +267,7 @@ export function AdminUsers() {
                         </h2>
                         {isSelf ? <Badge tone="info">You</Badge> : null}
                         <Badge tone={ROLE_TONES[user.role]}>{ROLE_LABELS[user.role]}</Badge>
-                        {user.providerType ? (
+                        {user.providerType && user.role === "OPERATOR" ? (
                           <Badge tone="neutral">
                             {PROVIDER_TYPE_LABELS[
                               user.providerType as keyof typeof PROVIDER_TYPE_LABELS

@@ -109,7 +109,7 @@ export function PatientOverview() {
             />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
             <Card>
               <CardHeader className="flex-row items-center justify-between gap-3">
                 <CardTitle>Upcoming appointments</CardTitle>

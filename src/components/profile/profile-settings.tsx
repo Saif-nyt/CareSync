@@ -222,7 +222,9 @@ export function ProfileSettings() {
 
               <div className="flex flex-wrap justify-center gap-1.5">
                 {role ? <Badge tone="primary">{ROLE_LABELS[role]}</Badge> : null}
-                {providerType ? <Badge tone="neutral">{PROVIDER_TYPE_LABELS[providerType]}</Badge> : null}
+                {providerType && role === "OPERATOR" ? (
+                  <Badge tone="neutral">{PROVIDER_TYPE_LABELS[providerType]}</Badge>
+                ) : null}
                 {verificationCopy && verificationCopy.tone !== "neutral" ? (
                   <Badge tone={verificationCopy.tone}>{verificationCopy.label}</Badge>
                 ) : null}

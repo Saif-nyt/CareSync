@@ -126,7 +126,7 @@ export function AdminPayments() {
           </p>
 
           <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface shadow-card">
-            <table className="w-full min-w-[64rem] text-left text-sm">
+            <table className="w-full min-w-[54rem] text-left text-sm">
               <thead>
                 <tr className="border-b border-border bg-surface-muted text-xs uppercase tracking-[0.08em] text-muted-foreground">
                   <th scope="col" className="px-4 py-3 font-semibold">
@@ -139,16 +139,10 @@ export function AdminPayments() {
                     Practitioner
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
-                    Fee
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Stripe charge
+                    Amount
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold">
                     Status
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Created
                   </th>
                 </tr>
               </thead>
@@ -161,7 +155,13 @@ export function AdminPayments() {
                         {formatDateTime(payment.appointmentScheduledAt)} ·{" "}
                         {payment.appointmentMode === "ONLINE" ? "Online" : "In person"}
                       </p>
-                      <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Created {formatDateTime(payment.createdAt)}
+                      </p>
+                      <p
+                        className="mt-1 max-w-[15rem] truncate font-mono text-[11px] text-muted-foreground"
+                        title={payment.stripePaymentIntentId || payment.stripeSessionId || payment._id}
+                      >
                         {payment.stripePaymentIntentId || payment.stripeSessionId || payment._id}
                       </p>
                     </td>
@@ -180,14 +180,15 @@ export function AdminPayments() {
                       </p>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                      {formatFee(payment.amount)}
-                      <p className="mt-0.5 text-xs text-muted-foreground">{payment.currency}</p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap tabular-nums">
-                      {formatChargeAmount(payment)}
+                      <p>{formatFee(payment.amount)}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {payment.chargeCurrency.toUpperCase()} · 1 {payment.chargeCurrency.toUpperCase()} ={" "}
-                        {payment.fxRate} BDT
+                        Charged {formatChargeAmount(payment)}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {payment.chargeCurrency.toUpperCase() === payment.currency.toUpperCase() &&
+                        payment.fxRate === 1
+                          ? "1:1 · no FX conversion"
+                          : `${payment.chargeCurrency.toUpperCase()} · 1 ${payment.chargeCurrency.toUpperCase()} = ${payment.fxRate} BDT`}
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -210,13 +211,10 @@ export function AdminPayments() {
                         </p>
                       ) : null}
                       {payment.failureReason ? (
-                        <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-1 max-w-[14rem] text-xs leading-relaxed text-muted-foreground">
                           {payment.failureReason}
                         </p>
                       ) : null}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
-                      {formatDateTime(payment.createdAt)}
                     </td>
                   </tr>
                 ))}

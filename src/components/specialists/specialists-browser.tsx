@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, type DoctorSummary, type Paginated } from "@/lib/api";
 import { searchDoctors } from "@/lib/endpoints";
 import { formatFee } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type SortKey = "rating_desc" | "fee_asc" | "fee_desc" | "newest";
 
@@ -48,6 +49,9 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
   const [sort, setSort] = useState<SortKey>("rating_desc");
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
+  // Collapsed by default on phones so the first screen shows results, not a
+  // full-height filter form. Always expanded from `lg` up via CSS.
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [result, setResult] = useState<Paginated<DoctorSummary> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -113,6 +117,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
   }, [isLoading, result, page]);
 
   const hasFilters = Boolean(query || department || location || maxFee);
+  const activeFilterCount = [query, department, location, maxFee].filter(Boolean).length;
 
   const locations = useMemo(
     () => ["Dhaka", "Chattogram", "Sylhet", "Khulna", "Rajshahi", "Cumilla"],
@@ -132,11 +137,33 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
     <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
       <aside aria-label="Filter specialists">
         <div className="rounded-lg border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="hidden items-center gap-2 text-sm font-semibold lg:flex">
               <SlidersHorizontal className="size-4 text-primary-600" aria-hidden="true" />
               Filters
             </h2>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-controls="specialist-filters"
+              className="flex items-center gap-2 rounded-md text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 lg:hidden"
+            >
+              <SlidersHorizontal className="size-4 text-primary-600" aria-hidden="true" />
+              Filters
+              {activeFilterCount > 0 ? (
+                <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary-600 text-[11px] font-semibold text-white">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+              <ChevronDown
+                className={cn(
+                  "size-4 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none",
+                  filtersOpen && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            </button>
             {hasFilters ? (
               <button
                 type="button"
@@ -149,7 +176,13 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
             ) : null}
           </div>
 
-          <div className="mt-5 flex flex-col gap-4">
+          <div
+            id="specialist-filters"
+            className={cn(
+              "mt-5 flex-col gap-4",
+              filtersOpen ? "flex" : "hidden lg:flex",
+            )}
+          >
             <div className="flex flex-col gap-1.5">
               <label htmlFor="filter-query" className="text-sm font-medium">
                 Search

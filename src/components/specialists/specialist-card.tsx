@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, MapPin } from "lucide-react";
+import { BookmarkX, Briefcase, CalendarClock, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { StarRating } from "@/components/common/star-rating";
@@ -8,7 +8,7 @@ import {
   VerificationBadge,
 } from "@/components/specialists/verification-badge";
 import { Avatar } from "@/components/ui/avatar";
-import { buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { InteractiveCard } from "@/components/ui/card";
 import type { DoctorSummary } from "@/lib/api";
 import { formatFee } from "@/lib/format";
@@ -16,6 +16,9 @@ import { formatFee } from "@/lib/format";
 export interface SpecialistCardProps {
   specialist: DoctorSummary;
   variant?: "default" | "compact";
+  /** Optional in-card remove action (used by Saved specialists). */
+  onRemove?: () => void;
+  isRemoving?: boolean;
 }
 
 /**
@@ -24,7 +27,12 @@ export interface SpecialistCardProps {
  * The name is the only link target so the card's action stays independently
  * reachable by keyboard.
  */
-export function SpecialistCard({ specialist, variant = "default" }: SpecialistCardProps) {
+export function SpecialistCard({
+  specialist,
+  variant = "default",
+  onRemove,
+  isRemoving = false,
+}: SpecialistCardProps) {
   const isCompact = variant === "compact";
 
   return (
@@ -102,17 +110,32 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
           {specialist.ratingCount > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-700 dark:text-success-500">
               <CalendarClock className="size-3.5" aria-hidden="true" />
-              {specialist.ratingCount} reviews
+              {specialist.ratingCount}{" "}
+              {specialist.ratingCount === 1 ? "review" : "reviews"}
             </span>
           ) : (
             <span className="text-xs text-muted-foreground">Newly listed</span>
           )}
-          <Link
-            href={`/specialists/${specialist._id}`}
-            className={buttonClasses({ variant: "primary", size: "sm" })}
-          >
-            View &amp; book
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {onRemove ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isRemoving}
+                onClick={onRemove}
+                aria-label={`Remove ${specialist.name} from saved specialists`}
+              >
+                <BookmarkX className="size-4" aria-hidden="true" />
+                {isRemoving ? "Removing…" : "Remove"}
+              </Button>
+            ) : null}
+            <Link
+              href={`/specialists/${specialist._id}`}
+              className={buttonClasses({ variant: "primary", size: "sm" })}
+            >
+              View &amp; book
+            </Link>
+          </div>
         </div>
       </div>
     </InteractiveCard>

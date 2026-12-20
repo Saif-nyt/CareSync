@@ -206,24 +206,24 @@ function DoctorOverview() {
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-lg border border-border bg-surface p-5 shadow-card">
-                  <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-md bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-100">
+                    <Wallet className="size-4" aria-hidden="true" />
+                  </span>
+                  <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Verified revenue
                     </p>
-                    <span className="grid size-9 place-items-center rounded-md bg-success-50 text-success-700 dark:bg-success-700/20 dark:text-success-100">
-                      <Wallet className="size-4" aria-hidden="true" />
-                    </span>
+                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                      Paid consultations confirmed by Stripe&apos;s signed webhook. Pending, failed
+                      and refunded payments are excluded.
+                    </p>
                   </div>
-                  <p className="mt-3 text-lg font-semibold tracking-tight tabular-nums">
-                    {analytics ? formatFee(analytics.totals.revenue) : "—"}
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    Paid consultations confirmed by Stripe&apos;s signed webhook. Pending, failed
-                    and refunded payments are excluded.
-                  </p>
                 </div>
+                <p className="shrink-0 text-2xl font-semibold tracking-tight tabular-nums sm:text-right">
+                  {analytics ? formatFee(analytics.totals.revenue) : "—"}
+                </p>
               </div>
 
               {data.analyticsError ? (
@@ -240,7 +240,7 @@ function DoctorOverview() {
                 </div>
               ) : null}
 
-              <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+              <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
                 <Card>
                   <CardHeader className="flex-row items-center justify-between gap-3">
                     <CardTitle>Upcoming appointments</CardTitle>
@@ -259,15 +259,16 @@ function DoctorOverview() {
                       </p>
                     ) : upcomingSorted.length === 0 ? (
                       <div className="rounded-lg border border-dashed border-border-strong bg-surface-muted p-6 text-center">
-                        <p className="text-sm font-medium">No upcoming appointments</p>
+                        <p className="text-sm font-medium">No scheduled consultations coming up</p>
                         <p className="mt-1.5 text-sm text-muted-foreground">
-                          Publish availability so patients can request a slot.
+                          New bookings appear here as soon as patients request one of your published
+                          slots. Keep your availability up to date so patients can find a time.
                         </p>
                         <Link
                           href="/dashboard/operator/schedule"
                           className={buttonClasses({ variant: "outline", size: "sm", className: "mt-4" })}
                         >
-                          Add availability
+                          Manage availability
                         </Link>
                       </div>
                     ) : (

@@ -139,7 +139,11 @@ function DoctorAnalytics() {
             <CardHeader>
               <CardTitle>Monthly activity</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Appointment and completion counts for the last {data.months.length || "few"} months.
+                {data.months.length === 0
+                  ? "Appointment and completion counts for recent months."
+                  : `Appointment and completion counts for the last ${data.months.length} ${
+                      data.months.length === 1 ? "month" : "months"
+                    }.`}
               </p>
             </CardHeader>
             <CardContent>

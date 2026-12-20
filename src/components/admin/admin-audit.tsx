@@ -189,8 +189,8 @@ export function AdminAudit() {
                       <td className="px-4 py-3.5">
                         <Badge tone={meta.tone}>{meta.label}</Badge>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <span className="break-all font-medium">{entry.actorEmail}</span>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs">
+                        <span className="font-medium">{entry.actorEmail}</span>
                       </td>
                       <td className="px-4 py-3.5">
                         <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground">

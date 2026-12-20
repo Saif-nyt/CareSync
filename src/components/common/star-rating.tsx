@@ -39,7 +39,10 @@ export function StarRating({ value, count, size = "sm", className }: StarRatingP
         <span className="text-xs text-muted-foreground">({count.toLocaleString("en-US")})</span>
       ) : null}
       <span className="sr-only">
-        Rated {value.toFixed(1)} out of 5{typeof count === "number" ? ` from ${count} reviews` : ""}
+        Rated {value.toFixed(1)} out of 5
+        {typeof count === "number"
+          ? ` from ${count.toLocaleString("en-US")} review${count === 1 ? "" : "s"}`
+          : ""}
       </span>
     </span>
   );

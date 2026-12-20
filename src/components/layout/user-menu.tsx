@@ -115,7 +115,9 @@ export function UserMenu() {
         <span className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-surface-muted">
           <Avatar name={user.name} src={user.image} size="sm" />
           <span className="hidden min-w-0 flex-col items-start lg:flex">
-            <span className="max-w-[9rem] truncate text-sm font-medium leading-tight">{user.name}</span>
+            <span className="max-w-[9rem] truncate text-sm font-medium leading-tight xl:max-w-[13rem]">
+              {user.name}
+            </span>
             <span className="text-xs leading-tight text-muted-foreground">{ROLE_LABELS[role]}</span>
           </span>
           <ChevronDown className="size-4 text-ink-500" aria-hidden="true" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkX, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -8,7 +8,7 @@ import { useToast } from "@/components/providers/toast-provider";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
 import { SpecialistCard } from "@/components/specialists/specialist-card";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { DoctorSummary } from "@/lib/api";
 import { listSavedSpecialists, unsaveSpecialist } from "@/lib/endpoints";
@@ -70,18 +70,12 @@ export function PatientSaved() {
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2">
           {data.items.map((specialist) => (
-            <li key={specialist._id} className="flex flex-col gap-2">
-              <SpecialistCard specialist={specialist} />
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={removingId === specialist._id}
-                onClick={() => void remove(specialist._id)}
-                className="self-end"
-              >
-                <BookmarkX className="size-4" aria-hidden="true" />
-                {removingId === specialist._id ? "Removing…" : "Remove"}
-              </Button>
+            <li key={specialist._id} className="flex">
+              <SpecialistCard
+                specialist={specialist}
+                onRemove={() => void remove(specialist._id)}
+                isRemoving={removingId === specialist._id}
+              />
             </li>
           ))}
         </ul>

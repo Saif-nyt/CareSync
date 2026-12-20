@@ -268,8 +268,8 @@ export function BookingPanel({
           <CalendarDays className="size-4 text-primary-600" aria-hidden="true" />
           Choose a date
         </p>
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-          {days.slice(0, 8).map(([key, daySlotsForDay]) => (
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          {days.slice(0, 9).map(([key, daySlotsForDay]) => (
             <button
               key={key}
               type="button"
@@ -279,14 +279,16 @@ export function BookingPanel({
               }}
               aria-pressed={activeDay === key}
               className={cn(
-                "flex min-w-[5.5rem] shrink-0 flex-col items-center rounded-md border px-3 py-2 text-sm transition-colors",
+                "flex min-w-0 flex-col items-center rounded-md border px-1.5 py-2 text-center transition-colors",
                 activeDay === key
                   ? "border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"
                   : "border-border bg-surface text-foreground hover:border-primary-300",
               )}
             >
-              <span className="font-medium">{dayLabel(daySlotsForDay[0].startAt)}</span>
-              <span className="mt-0.5 text-xs text-muted-foreground">
+              <span className="text-xs font-medium leading-tight">
+                {dayLabel(daySlotsForDay[0].startAt)}
+              </span>
+              <span className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
                 {daySlotsForDay.length} slot{daySlotsForDay.length === 1 ? "" : "s"}
               </span>
             </button>
