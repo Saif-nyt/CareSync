@@ -157,7 +157,7 @@ export function TestimonialsSlider({ items }: { items: PublicTestimonial[] }) {
             onClick={() => go(index - 1)}
             disabled={count <= 1}
             aria-label="Previous testimonial"
-            className="grid size-9 place-items-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
@@ -166,7 +166,7 @@ export function TestimonialsSlider({ items }: { items: PublicTestimonial[] }) {
             onClick={() => go(index + 1)}
             disabled={count <= 1}
             aria-label="Next testimonial"
-            className="grid size-9 place-items-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:cursor-not-allowed disabled:opacity-40 sm:size-9"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>

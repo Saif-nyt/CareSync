@@ -38,7 +38,10 @@ export function UserMenu() {
   if (!user) {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/login" className={buttonClasses({ variant: "ghost", size: "sm" })}>
+        <Link
+          href="/login"
+          className={buttonClasses({ variant: "ghost", size: "md", className: "hidden px-4 sm:inline-flex" })}
+        >
           Sign in
         </Link>
         {/* Hidden on the narrowest screens: the guest CTA plus the logo does not
@@ -46,7 +49,7 @@ export function UserMenu() {
             actions. */}
         <Link
           href="/register"
-          className={buttonClasses({ variant: "primary", size: "sm", className: "hidden sm:inline-flex" })}
+          className={buttonClasses({ variant: "primary", size: "md", className: "hidden px-4 sm:inline-flex" })}
         >
           Create account
         </Link>
@@ -112,7 +115,7 @@ export function UserMenu() {
         </p>
       }
       trigger={
-        <span className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-surface-muted">
+        <span className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-surface-muted">
           <Avatar name={user.name} src={user.image} size="sm" />
           <span className="hidden min-w-0 flex-col items-start lg:flex">
             <span className="max-w-[9rem] truncate text-sm font-medium leading-tight xl:max-w-[13rem]">
@@ -120,7 +123,7 @@ export function UserMenu() {
             </span>
             <span className="text-xs leading-tight text-muted-foreground">{ROLE_LABELS[role]}</span>
           </span>
-          <ChevronDown className="size-4 text-ink-500" aria-hidden="true" />
+          <ChevronDown className="hidden size-4 text-ink-500 sm:block" aria-hidden="true" />
         </span>
       }
       triggerClassName="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"

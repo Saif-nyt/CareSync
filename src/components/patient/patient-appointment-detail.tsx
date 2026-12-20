@@ -198,7 +198,7 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                   </h2>
                   <Link
                     href={`/specialists/${appointment.doctorId}`}
-                    className="mt-1 inline-block text-sm text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                    className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                   >
                     View specialist profile
                   </Link>
@@ -231,7 +231,7 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
                 </div>
               </div>
 
-              <dl className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="mt-6 grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     <CalendarClock className="size-3.5" aria-hidden="true" />
@@ -301,7 +301,7 @@ export function PatientAppointmentDetail({ appointmentId }: { appointmentId: str
               <AppointmentPaymentBadge status={appointment.paymentStatus} />
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <dl className="grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Consultation fee

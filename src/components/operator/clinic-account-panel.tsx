@@ -238,7 +238,7 @@ export function ClinicAccountPanel() {
           )}
 
           {form ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <Field
                 label="Clinic name"
                 htmlFor="clinic-name"
@@ -399,7 +399,7 @@ export function ClinicAccountPanel() {
           <CardTitle>Clinic capabilities and limits</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <ul className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 text-sm text-muted-foreground sm:grid-cols-2">
             <li className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary-600" aria-hidden="true" />
               Your verified clinic appears in the public directory with its address and facilities.

@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, Loader2, ShieldAlert } from "lucide-react";
+import { ArrowLeft, ChevronDown, Loader2, Menu as MenuIcon, ShieldAlert, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/ui/avatar";
@@ -29,6 +29,9 @@ const WORKSPACE_ROLE: Record<Exclude<Workspace, "account">, Role> = {
   admin: "ADMIN",
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
 interface DashboardShellProps {
   /** Which role's workspace this page belongs to. `account` allows any signed-in role. */
   workspace: Workspace;
@@ -38,9 +41,17 @@ interface DashboardShellProps {
   children: ReactNode;
 }
 
-function NavList({ items, pathname }: { items: DashboardNavItem[]; pathname: string | null }) {
+function NavList({
+  items,
+  pathname,
+  onNavigate,
+}: {
+  items: DashboardNavItem[];
+  pathname: string | null;
+  onNavigate?: () => void;
+}) {
   return (
-    <nav aria-label="Dashboard" className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+    <nav aria-label="Dashboard" className="flex flex-col gap-1">
       {items.map((item) => {
         const Icon = item.icon;
         const active = pathname
@@ -53,9 +64,10 @@ function NavList({ items, pathname }: { items: DashboardNavItem[]; pathname: str
           <Link
             key={item.key}
             href={item.href}
+            onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:shrink",
+              "flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:min-h-0",
               active
                 ? "bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"
                 : "text-ink-700 hover:bg-surface-muted hover:text-foreground dark:text-ink-300",
@@ -70,9 +82,9 @@ function NavList({ items, pathname }: { items: DashboardNavItem[]; pathname: str
   );
 }
 
-function ActiveNav({ items }: { items: DashboardNavItem[] }) {
+function ActiveNav({ items, onNavigate }: { items: DashboardNavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
-  return <NavList items={items} pathname={pathname} />;
+  return <NavList items={items} pathname={pathname} onNavigate={onNavigate} />;
 }
 
 /**
@@ -81,10 +93,25 @@ function ActiveNav({ items }: { items: DashboardNavItem[] }) {
  * The API remains the authority on every action; this guard only keeps users
  * out of a workspace that is not theirs and sends signed-out visitors to the
  * sign-in page with a return path.
+ *
+ * On desktop (`lg+`) the workspace renders a sticky sidebar card. Below `lg`
+ * the same card becomes an off-canvas drawer opened from a workspace bar,
+ * with backdrop, scroll lock, focus trap and Escape/route-change dismissal.
  */
 export function DashboardShell({ workspace, title, description, actions, children }: DashboardShellProps) {
+  const pathname = usePathname();
   const { user, isPending, refetch } = useAuth();
   const router = useRouter();
+  const [navOpen, setNavOpen] = useState(false);
+  const [renderedPathname, setRenderedPathname] = useState(pathname);
+  const navTriggerRef = useRef<HTMLButtonElement>(null);
+  const navPanelRef = useRef<HTMLDivElement>(null);
+  const navCloseRef = useRef<HTMLButtonElement>(null);
+
+  if (pathname !== renderedPathname) {
+    setRenderedPathname(pathname);
+    setNavOpen(false);
+  }
 
   const requiredRole = workspace === "account" ? null : WORKSPACE_ROLE[workspace];
   const actualRole = user?.role ?? null;
@@ -122,10 +149,71 @@ export function DashboardShell({ workspace, title, description, actions, childre
     };
   }, [isPending, user, refetch, router]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const panel = navPanelRef.current;
+    const focusFrame = requestAnimationFrame(() => navCloseRef.current?.focus());
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setNavOpen(false);
+        navTriggerRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const nodes = Array.from(panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []);
+      if (nodes.length === 0) {
+        event.preventDefault();
+        panel?.focus();
+        return;
+      }
+
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !panel?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panel?.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    // Growing to the desktop layout hides the drawer trigger; never leave the
+    // page scroll-locked behind a drawer the user can no longer see.
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    function onViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) setNavOpen(false);
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    desktopQuery.addEventListener("change", onViewportChange);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.removeEventListener("keydown", onKeyDown);
+      desktopQuery.removeEventListener("change", onViewportChange);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [navOpen]);
+
+  function closeNav(returnFocus = false) {
+    setNavOpen(false);
+    if (returnFocus) navTriggerRef.current?.focus();
+  }
+
   if (isPending) {
     return (
       <Container className="py-10 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-[16rem_1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <Skeleton className="h-64 rounded-lg" />
           <div className="flex flex-col gap-4">
             <Skeleton className="h-8 w-64" />
@@ -188,9 +276,66 @@ export function DashboardShell({ workspace, title, description, actions, childre
 
   return (
     <Container className="py-8 sm:py-10">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
+          <button
+            ref={navTriggerRef}
+            type="button"
+            onClick={() => setNavOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={navOpen}
+            aria-controls="dashboard-nav-panel"
+            className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 text-left shadow-card transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 lg:hidden"
+          >
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300"
+              aria-hidden="true"
+            >
+              <MenuIcon className="size-4.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{user.name}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {ROLE_LABELS[role]} workspace · Menu
+              </span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-ink-500" aria-hidden="true" />
+          </button>
+
+          {navOpen ? (
+            <div
+              aria-hidden="true"
+              onClick={() => closeNav(true)}
+              className="fixed inset-x-0 bottom-0 top-16 z-[35] bg-ink-950/45 backdrop-blur-[2px] lg:hidden"
+            />
+          ) : null}
+
+          <div
+            ref={navPanelRef}
+            id="dashboard-nav-panel"
+            role={navOpen ? "dialog" : undefined}
+            aria-modal={navOpen ? "true" : undefined}
+            aria-label={navOpen ? "Dashboard navigation" : undefined}
+            tabIndex={-1}
+            className={cn(
+              "rounded-lg border border-border bg-surface p-4 shadow-card outline-none",
+              "max-lg:fixed max-lg:bottom-0 max-lg:left-0 max-lg:top-16 max-lg:z-40 max-lg:w-[min(20rem,calc(100vw-2.5rem))] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-none max-lg:rounded-r-lg max-lg:border-y-0 max-lg:border-l-0 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] max-lg:shadow-popover",
+              !navOpen && "max-lg:hidden",
+            )}
+          >
+            <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
+              <p className="text-sm font-semibold">Dashboard menu</p>
+              <button
+                ref={navCloseRef}
+                type="button"
+                onClick={() => closeNav(true)}
+                aria-label="Close dashboard menu"
+                className="grid size-11 shrink-0 place-items-center rounded-md border border-border bg-surface text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+
             <div className="flex items-center gap-3">
               <Avatar name={user.name} />
               <div className="min-w-0 flex-1">
@@ -211,7 +356,7 @@ export function DashboardShell({ workspace, title, description, actions, childre
             <div className="my-4 h-px bg-border" />
 
             <Suspense fallback={<NavList items={nav} pathname={null} />}>
-              <ActiveNav items={nav} />
+              <ActiveNav items={nav} onNavigate={() => closeNav()} />
             </Suspense>
           </div>
         </aside>

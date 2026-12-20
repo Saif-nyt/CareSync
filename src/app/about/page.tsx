@@ -41,7 +41,7 @@ export default function AboutPage() {
 
       <Section>
         <Container>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="rounded-lg border border-border bg-surface p-6 shadow-card">
               <span className="grid size-11 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
                 <Target className="size-5" aria-hidden="true" />
@@ -77,7 +77,7 @@ export default function AboutPage() {
             description="These are the rules the platform enforces, not marketing claims. Where a rule is enforced by software, it is enforced on the server."
           />
 
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2">
+          <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {standards.map((standard) => (
               <li key={standard.title} className="rounded-lg border border-border bg-surface p-5 shadow-card">
                 <h3 className="flex items-start gap-2.5 text-base font-semibold tracking-tight">
@@ -99,7 +99,7 @@ export default function AboutPage() {
             description="We publish named advisers and partner institutions only after they have agreed to be listed and their credentials or agreements have been verified."
           />
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section
               aria-labelledby="advisory-team-heading"
               className="rounded-lg border border-border bg-surface p-6 shadow-card"

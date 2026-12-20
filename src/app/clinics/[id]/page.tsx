@@ -33,7 +33,7 @@ function ClinicDetailSkeleton() {
   return (
     <Container className="py-12">
       <Skeleton className="h-4 w-48" />
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
           <Skeleton className="h-9 w-72" />
           <Skeleton className="h-4 w-56" />
@@ -58,13 +58,13 @@ async function ClinicDetailView({ params }: ClinicPageProps) {
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/" className="underline-offset-4 hover:text-foreground hover:underline">
+                <Link href="/" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0">
                   Home
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link href="/clinics" className="underline-offset-4 hover:text-foreground hover:underline">
+                <Link href="/clinics" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0">
                   Clinics
                 </Link>
               </li>
@@ -93,7 +93,7 @@ async function ClinicDetailView({ params }: ClinicPageProps) {
       </div>
 
       <Container className="py-10 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-labelledby="clinic-doctors">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -120,7 +120,7 @@ async function ClinicDetailView({ params }: ClinicPageProps) {
                 description="Verified practitioners who select this clinic on their professional profile will appear here."
               />
             ) : (
-              <ul className="mt-6 grid gap-6 md:grid-cols-2">
+              <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
                 {clinic.doctors.map((doctor) => (
                   <li key={doctor._id}>
                     <SpecialistCard specialist={doctor} />

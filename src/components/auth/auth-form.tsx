@@ -396,7 +396,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded text-ink-500 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+              className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded text-ink-500 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             >
               {showPassword ? (
                 <EyeOff className="size-4" aria-hidden="true" />
@@ -469,12 +469,12 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
             </Field>
           </>
         ) : (
-          <label className="flex items-center gap-2.5 text-sm">
+          <label className="flex min-h-11 items-center gap-2.5 text-sm sm:min-h-0">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(event) => setRememberMe(event.target.checked)}
-              className="size-4 rounded border-border-strong text-primary-600 focus:ring-2 focus:ring-primary-500/40"
+              className="size-5 rounded border-border-strong text-primary-600 focus:ring-2 focus:ring-primary-500/40"
             />
             Keep me signed in on this device
           </label>
@@ -490,7 +490,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
         {isSignUp ? "Already registered? " : "New to CareSync? "}
         <Link
           href={isSignUp ? "/login" : "/register"}
-          className="font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+          className="inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
         >
           {isSignUp ? "Sign in" : "Create an account"}
         </Link>

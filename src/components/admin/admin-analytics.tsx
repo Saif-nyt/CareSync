@@ -54,7 +54,7 @@ export function AdminAnalytics() {
         <ErrorPanel message={error} onRetry={reload} />
       ) : data ? (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Users}
               label="Accounts"
@@ -109,14 +109,14 @@ export function AdminAnalytics() {
               </div>
               <Link
                 href="/dashboard/admin/payments"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
               >
                 Audit transactions
               </Link>
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -188,7 +188,7 @@ export function AdminAnalytics() {
             </Card>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatCard
               icon={CheckCircle2}
               label="Completed appointments"

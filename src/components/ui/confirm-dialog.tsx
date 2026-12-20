@@ -88,7 +88,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-ink-950/50 p-4 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-ink-950/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-[2px] sm:items-center"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isConfirming) onClose();
       }}
@@ -99,29 +99,31 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-popover animate-scale-in"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-popover animate-scale-in"
       >
-        <div className="flex items-start gap-3">
-          {tone === "danger" ? (
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-danger-50 text-danger-600 dark:bg-danger-700/20 dark:text-danger-300">
-              <TriangleAlert className="size-5" aria-hidden="true" />
-            </span>
-          ) : null}
-          <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight">
-              {title}
-            </h2>
-            {description ? (
-              <p id={descriptionId} className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {description}
-              </p>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            {tone === "danger" ? (
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-danger-50 text-danger-600 dark:bg-danger-700/20 dark:text-danger-300">
+                <TriangleAlert className="size-5" aria-hidden="true" />
+              </span>
             ) : null}
+            <div className="min-w-0 flex-1">
+              <h2 id={titleId} className="text-lg font-semibold tracking-tight">
+                {title}
+              </h2>
+              {description ? (
+                <p id={descriptionId} className="mt-2 break-words text-sm leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              ) : null}
+            </div>
           </div>
+
+          {children ? <div className="mt-4">{children}</div> : null}
         </div>
 
-        {children ? <div className="mt-4">{children}</div> : null}
-
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border bg-surface p-5 pt-4 sm:flex-row sm:justify-end sm:p-6 sm:pt-4">
           <Button ref={cancelRef} variant="outline" onClick={onClose} disabled={isConfirming}>
             {cancelLabel}
           </Button>

@@ -8,7 +8,7 @@ export default function Loading() {
       <Skeleton className="h-8 w-56" />
       <Skeleton className="mt-4 h-4 w-full max-w-xl" />
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((key) => (
           <div key={key} className="rounded-lg border border-border bg-surface p-5">
             <div className="flex items-center gap-4">

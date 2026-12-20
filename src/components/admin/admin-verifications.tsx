@@ -207,7 +207,7 @@ export function AdminVerifications() {
             aria-selected={filter === option.value}
             onClick={() => setFilter(option.value)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
+              "inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:min-h-0",
               filter === option.value
                 ? "bg-surface font-semibold text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
@@ -331,7 +331,7 @@ export function AdminVerifications() {
                     </p>
                   ) : null}
 
-                  <dl className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                       <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
                         Registration number

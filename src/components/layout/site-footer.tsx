@@ -27,7 +27,7 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface-muted">
       <Container className="py-14">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_repeat(3,minmax(0,1fr))]">
           <div>
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -42,7 +42,7 @@ export async function SiteFooter() {
                   Appointment helpline{" "}
                   <a
                     href={`tel:${contactDetails.appointmentHelpline.replace(/\s+/g, "")}`}
-                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                    className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline sm:min-h-0"
                   >
                     {contactDetails.appointmentHelpline}
                   </a>
@@ -52,7 +52,7 @@ export async function SiteFooter() {
                 <Mail className="mt-0.5 size-4 shrink-0 text-primary-600" aria-hidden="true" />
                 <a
                   href={`mailto:${contactDetails.supportEmail}`}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center font-medium text-foreground underline-offset-4 hover:underline sm:min-h-0"
                 >
                   {contactDetails.supportEmail}
                 </a>
@@ -71,7 +71,7 @@ export async function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
-                    className="grid size-9 place-items-center rounded-md border border-border bg-surface text-ink-600 transition-colors hover:border-primary-300 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:text-ink-300"
+                    className="grid size-11 place-items-center rounded-md border border-border bg-surface text-ink-600 transition-colors hover:border-primary-300 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:size-9 dark:text-ink-300"
                   >
                     <SocialIcon name={social.icon as SocialIconName} className="size-4" />
                   </a>
@@ -83,12 +83,12 @@ export async function SiteFooter() {
           {footerNav.map((group) => (
             <nav key={group.title} aria-label={group.title}>
               <h2 className="text-sm font-semibold tracking-tight">{group.title}</h2>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-2 space-y-1.5 sm:mt-4 sm:space-y-2.5">
                 {group.links.map((link) => (
                   <li key={`${group.title}-${link.href}-${link.label}`}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-0"
                     >
                       {link.label}
                     </Link>

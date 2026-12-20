@@ -14,7 +14,7 @@ function FeaturedSkeleton() {
     <Section>
       <Container>
         <Skeleton className="h-8 w-64" />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((key) => (
             <Skeleton key={key} className="h-64 rounded-lg" />
           ))}
@@ -29,7 +29,7 @@ function DepartmentsSkeleton() {
     <Section className="border-y border-border bg-surface-muted">
       <Container>
         <Skeleton className="mx-auto h-8 w-64" />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((key) => (
             <Skeleton key={key} className="h-44 rounded-lg" />
           ))}
@@ -55,7 +55,7 @@ export default function HomePage() {
           <Section className="border-y border-border bg-surface-muted">
             <Container>
               <Skeleton className="mx-auto h-8 w-64" />
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[0, 1, 2, 3].map((key) => (
                   <Skeleton key={key} className="h-36 rounded-lg" />
                 ))}

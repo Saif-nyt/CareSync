@@ -21,7 +21,7 @@ export function NavLinks() {
   const comingSoon = useComingSoon();
 
   return (
-    <nav aria-label="Primary" className="hidden lg:flex lg:items-center lg:gap-1">
+    <nav aria-label="Primary" className="hidden xl:flex xl:items-center xl:gap-1">
       {primaryNav.map((link) => {
         const isAssistant = link.href === "/assistant";
         const isActive =

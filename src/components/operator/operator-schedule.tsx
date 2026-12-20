@@ -216,7 +216,7 @@ function DoctorSchedule() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[22rem_minmax(0,1fr)] xl:items-start">
           <Card className="lg:sticky lg:top-24">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

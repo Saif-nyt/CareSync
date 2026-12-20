@@ -253,7 +253,7 @@ export function AdminAppointments() {
                 setPage(1);
               }}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600",
+                "inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:min-h-0",
                 scope === option.value
                   ? "bg-surface font-semibold text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",

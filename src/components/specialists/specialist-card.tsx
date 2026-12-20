@@ -36,16 +36,16 @@ export function SpecialistCard({
   const isCompact = variant === "compact";
 
   return (
-    <InteractiveCard className="flex h-full flex-col">
+    <InteractiveCard className="flex h-full w-full min-w-0 flex-col">
       <div className="flex flex-1 flex-col gap-4 p-5">
-        <div className="flex items-start gap-4">
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
           <Avatar name={specialist.name} size={isCompact ? "md" : "lg"} />
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             <h3 className="text-base font-semibold leading-snug tracking-tight">
               <Link
                 href={`/specialists/${specialist._id}`}
-                className="rounded underline-offset-4 hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:hover:text-primary-300"
+                className="-my-3 inline-block min-w-11 rounded py-3 underline-offset-4 hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:my-0 sm:py-0 dark:hover:text-primary-300"
               >
                 {specialist.name}
               </Link>
@@ -61,7 +61,7 @@ export function SpecialistCard({
             </div>
           </div>
 
-          <div className="shrink-0">
+          <div className="ml-auto shrink-0">
             {specialist.isDemoProfile ? (
               <DemoProfileBadge />
             ) : (
@@ -100,13 +100,13 @@ export function SpecialistCard({
         ) : null}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border px-5 py-4">
-        <div>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
+        <div className="min-w-0">
           <p className="text-xs text-muted-foreground">Consultation fee</p>
           <p className="text-base font-semibold tracking-tight">{formatFee(specialist.consultationFee)}</p>
         </div>
 
-        <div className="flex flex-col items-end gap-1.5">
+        <div className="flex min-w-0 flex-col items-end gap-1.5">
           {specialist.ratingCount > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-success-700 dark:text-success-500">
               <CalendarClock className="size-3.5" aria-hidden="true" />

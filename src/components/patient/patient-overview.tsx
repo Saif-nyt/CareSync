@@ -79,7 +79,7 @@ export function PatientOverview() {
         <ErrorPanel message={error} onRetry={reload} />
       ) : data ? (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={CalendarDays}
               label="Upcoming"
@@ -109,13 +109,13 @@ export function PatientOverview() {
             />
           </div>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_minmax(0,1fr)]">
             <Card>
               <CardHeader className="flex-row items-center justify-between gap-3">
                 <CardTitle>Upcoming appointments</CardTitle>
                 <Link
                   href="/dashboard/patient/appointments"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                  className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                 >
                   View all
                   <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -227,7 +227,7 @@ export function PatientOverview() {
                   <CardTitle>Recent payments</CardTitle>
                   <Link
                     href="/dashboard/patient/payments"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                    className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                   >
                     View all
                     <ArrowRight className="size-3.5" aria-hidden="true" />

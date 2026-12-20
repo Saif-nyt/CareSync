@@ -291,7 +291,7 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
         )}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <form
           onSubmit={submitNote}
           noValidate
@@ -420,7 +420,7 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
                     </button>
                   ) : null}
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <Input
                     aria-label={`Medicine ${index + 1} name`}
                     placeholder="Medicine name"

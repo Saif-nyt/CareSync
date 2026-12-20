@@ -160,7 +160,7 @@ export function ProfileSettings() {
       description="Your name, contact number, short bio and profile photo. These details appear on your account and, for practitioners, on your public listing."
     >
       {isLoading && !profile ? (
-        <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <Skeleton className="h-72 rounded-lg" />
           <Skeleton className="h-96 rounded-lg" />
         </div>
@@ -172,7 +172,7 @@ export function ProfileSettings() {
           </Button>
         </div>
       ) : form && profile ? (
-        <div className="grid gap-6 lg:grid-cols-[20rem_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -196,7 +196,7 @@ export function ProfileSettings() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isUploading}
-                  className="absolute -bottom-1 -right-1 grid size-9 place-items-center rounded-full border border-border bg-surface text-foreground shadow-sm transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60"
+                  className="absolute -bottom-1 -right-1 grid size-11 place-items-center rounded-full border border-border bg-surface text-foreground shadow-sm transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60"
                   aria-label="Upload profile photo"
                 >
                   {isUploading ? (

@@ -65,7 +65,7 @@ export function AdminOverview() {
         <ErrorPanel message={error} onRetry={reload} />
       ) : data ? (
         <div className="flex flex-col gap-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Users}
               label="Users"
@@ -96,7 +96,7 @@ export function AdminOverview() {
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Users}
               label="Patients"
@@ -136,7 +136,7 @@ export function AdminOverview() {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_minmax(0,1fr)]">
             <Card>
               <CardHeader className="flex-row items-center justify-between gap-3">
                 <div>
@@ -149,7 +149,7 @@ export function AdminOverview() {
                 </div>
                 <Link
                   href="/dashboard/admin/verifications"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                  className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                 >
                   Open queue
                   <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -242,7 +242,7 @@ export function AdminOverview() {
                   )}
                   <Link
                     href="/dashboard/admin/analytics"
-                    className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                    className="mt-4 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                   >
                     Full analytics
                     <ArrowRight className="size-3.5" aria-hidden="true" />

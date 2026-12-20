@@ -258,7 +258,7 @@ export function AdminDepartments() {
         <div
           className={
             formOpen
-              ? "grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start"
+              ? "grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start"
               : "flex flex-col gap-6"
           }
         >
@@ -446,7 +446,7 @@ export function AdminDepartments() {
                 }
               />
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {departments.map((department) => {
                   return (
                     <li

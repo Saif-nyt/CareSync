@@ -173,7 +173,7 @@ function DoctorQueue() {
             aria-selected={status === filter.value}
             onClick={() => selectFilter(filter.value)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+              "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:min-h-0",
               status === filter.value
                 ? "bg-surface font-semibold text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",

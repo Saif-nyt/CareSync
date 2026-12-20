@@ -247,7 +247,7 @@ function SpecialistRecommendationCards({ items }: { items: RecommendedSpecialist
         <CalendarDays className="size-3.5 text-primary-600" aria-hidden="true" />
         Verified specialists you can book
       </p>
-      <ul className="mt-2 grid gap-2.5 sm:grid-cols-2">
+      <ul className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {items.map((doctor) => (
           <li
             key={doctor.id}
@@ -496,7 +496,7 @@ function Welcome({
               type="button"
               disabled={disabled}
               onClick={() => onSuggestion(suggestion)}
-              className="rounded-full border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-55 dark:text-ink-200 dark:hover:bg-primary-950 dark:hover:text-primary-200"
+              className="inline-flex min-h-11 items-center rounded-full border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:pointer-events-none disabled:opacity-55 sm:min-h-0 dark:text-ink-200 dark:hover:bg-primary-950 dark:hover:text-primary-200"
             >
               {suggestion}
             </button>
@@ -530,7 +530,7 @@ function HistoryList({
         type="button"
         onClick={onNew}
         disabled={isSending}
-        className={cn(buttonClasses({ variant: "outline", size: "sm" }), "w-full justify-start")}
+        className={cn(buttonClasses({ variant: "outline", size: "sm" }), "min-h-11 w-full justify-start")}
       >
         <Plus className="size-4" aria-hidden="true" />
         New conversation
@@ -586,7 +586,7 @@ function HistoryList({
                       disabled={isSending}
                       aria-label={`Delete conversation: ${conversation.title}`}
                       title="Delete conversation"
-                      className="grid size-8 shrink-0 place-items-center rounded-md text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:opacity-50 dark:hover:bg-danger-700/20"
+                      className="grid size-11 shrink-0 place-items-center rounded-md text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-600 disabled:opacity-50 md:size-8 dark:hover:bg-danger-700/20"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </button>
@@ -887,7 +887,7 @@ function AssistantWorkspace() {
           </aside>
 
           <section className="flex min-w-0 flex-1 flex-col" aria-label="Chat">
-            <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+            <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-600 text-white"
@@ -895,20 +895,21 @@ function AssistantWorkspace() {
                 >
                   <Sparkles className="size-4" />
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">
                     {activeConversation?.title ?? "New conversation"}
                   </p>
-                  <p className="text-[0.6875rem] text-muted-foreground">
+                  <p className="truncate text-[0.6875rem] text-muted-foreground">
                     CareSync AI Health Assistant
                   </p>
                 </div>
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5 md:hidden">
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
+                  className="h-11 sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-surface-muted"
                   onClick={startNewConversation}
                   disabled={isSending}
                 >
@@ -916,8 +917,9 @@ function AssistantWorkspace() {
                   New
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
+                  className="h-11 sm:border-transparent sm:bg-transparent sm:shadow-none sm:hover:bg-surface-muted"
                   onClick={() => setHistoryOpen((value) => !value)}
                   aria-expanded={historyOpen}
                   aria-controls="assistant-mobile-history"
@@ -945,12 +947,12 @@ function AssistantWorkspace() {
             </div>
 
             {isInitialLoading ? (
-              <div className="h-[54vh] max-h-[600px] min-h-[340px] overflow-hidden px-4 py-5 sm:px-6" role="status" aria-live="polite">
+              <div className="h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] overflow-hidden px-4 py-5 sm:px-6" role="status" aria-live="polite">
                 <ChatSkeleton />
                 <span className="sr-only">Loading your conversations…</span>
               </div>
             ) : initialError && conversations.length === 0 ? (
-              <div className="flex h-[54vh] max-h-[600px] min-h-[340px] items-center px-4 py-5 sm:px-6">
+              <div className="flex h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] items-center px-4 py-5 sm:px-6">
                 <ErrorPanel className="w-full" message={initialError} onRetry={retryInitialLoad} />
               </div>
             ) : (
@@ -961,7 +963,7 @@ function AssistantWorkspace() {
                 aria-relevant="additions text"
                 aria-busy={isSending}
                 aria-label="Conversation messages"
-                className="flex h-[54vh] max-h-[600px] min-h-[340px] flex-col gap-5 overflow-y-auto px-4 py-5 sm:px-6"
+                className="flex h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
               >
                 {isConversationLoading ? (
                   <ChatSkeleton />
@@ -1012,7 +1014,7 @@ function AssistantWorkspace() {
                     onKeyDown={handleKeyDown}
                     maxLength={MAX_MESSAGE_LENGTH}
                     placeholder="Ask a general health question…"
-                    className="max-h-36 min-h-10 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm leading-relaxed text-foreground outline-none placeholder:text-ink-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-1.5 text-base sm:min-h-10 leading-relaxed text-foreground outline-none placeholder:text-ink-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                   />
                   <Button
                     type="submit"

@@ -255,7 +255,7 @@ export function PaymentSuccess({ sessionId, appointmentId }: PaymentSuccessProps
             </div>
 
             <Card className="mt-10 overflow-hidden">
-              <div className="grid md:grid-cols-2">
+              <div className="grid grid-cols-1 md:grid-cols-2">
                 <section aria-labelledby="receipt-appointment-heading" className="p-5 sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <h2

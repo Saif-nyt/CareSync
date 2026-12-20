@@ -68,7 +68,7 @@ export function PatientSaved() {
           }
         />
       ) : (
-        <ul className="grid gap-6 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {data.items.map((specialist) => (
             <li key={specialist._id} className="flex">
               <SpecialistCard

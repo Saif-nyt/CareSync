@@ -20,7 +20,7 @@ export const metadata = {
 
 function ClinicsSkeleton() {
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2, 3, 4, 5].map((key) => (
         <Skeleton key={key} className="h-72 rounded-lg" />
       ))}
@@ -67,7 +67,7 @@ async function ClinicsDirectory() {
         {clinics.items.length} verified clinic{clinics.items.length === 1 ? "" : "s"} on CareSync.
       </p>
 
-      <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {clinics.items.map((clinic) => (
           <li key={clinic._id}>
             <Card className="flex h-full flex-col">
@@ -77,7 +77,7 @@ async function ClinicsDirectory() {
                     <h2 className="text-base font-semibold leading-snug tracking-tight">
                       <Link
                         href={`/clinics/${clinic._id}`}
-                        className="rounded underline-offset-4 hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:hover:text-primary-300"
+                        className="-my-3 inline-block min-w-11 rounded py-3 underline-offset-4 hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:my-0 sm:py-0 dark:hover:text-primary-300"
                       >
                         {clinic.name}
                       </Link>

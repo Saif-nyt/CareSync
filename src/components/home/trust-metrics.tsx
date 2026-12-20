@@ -63,7 +63,7 @@ export async function TrustSection() {
           align="center"
         />
 
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map(({ icon: Icon, value, label, detail }) => (
             <li key={label} className="rounded-lg border border-border bg-surface p-5 shadow-card">
               <span className="grid size-10 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">

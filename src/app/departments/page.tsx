@@ -18,7 +18,7 @@ export const metadata = {
 
 function DepartmentsSkeleton() {
   return (
-    <ul className="grid gap-6 lg:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {[0, 1, 2, 3].map((key) => (
         <li key={key}>
           <Skeleton className="h-72 rounded-lg" />
@@ -44,7 +44,7 @@ async function DepartmentsList() {
   }
 
   return (
-    <ul className="grid gap-6 lg:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {departments.map((department) => {
         const Icon = getDepartmentIcon(department.icon);
 
@@ -89,7 +89,7 @@ async function DepartmentsList() {
                 </span>
                 <Link
                   href={{ pathname: "/specialists", query: { department: department.slug } }}
-                  className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:text-primary-400"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 sm:min-h-0 dark:text-primary-400"
                 >
                   View specialists
                   <ArrowRight className="size-4" aria-hidden="true" />

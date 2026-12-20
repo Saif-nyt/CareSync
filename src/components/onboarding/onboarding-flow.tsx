@@ -93,7 +93,7 @@ export function OnboardingFlow() {
             </p>
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
-            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Provider type">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Provider type">
               <button
                 type="button"
                 role="radio"

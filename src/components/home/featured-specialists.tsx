@@ -50,7 +50,7 @@ export async function FeaturedSpecialists() {
             </div>
           </div>
         ) : (
-          <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {featured.map((specialist) => (
               <li key={specialist._id} className="h-full">
                 <SpecialistCard specialist={specialist} variant="compact" />

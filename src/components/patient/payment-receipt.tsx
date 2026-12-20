@@ -106,7 +106,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <div className="mx-auto flex max-w-3xl flex-col gap-4">
           <Link
             href="/dashboard/patient/payments"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-0"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Payment history
@@ -134,7 +134,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <Link
             href="/dashboard/patient/payments"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground sm:min-h-0"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             Payment history
@@ -174,7 +174,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
               </div>
             </div>
 
-            <div className="grid gap-6 border-b border-border py-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 border-b border-border py-6 sm:grid-cols-2">
               <section aria-labelledby="receipt-billed-to">
                 <h2
                   id="receipt-billed-to"
@@ -305,7 +305,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
                 Questions about this payment?{" "}
                 <Link
                   href="/contact"
-                  className="font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-300"
+                  className="inline-flex min-h-11 items-center font-medium text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-300"
                 >
                   Contact support
                 </Link>
@@ -319,7 +319,7 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
           Need the appointment details?{" "}
           <Link
             href={`/dashboard/patient/appointments/${payment.appointmentId}`}
-            className={`${buttonClasses({ variant: "ghost", size: "sm" })} h-auto px-1 py-0 align-baseline`}
+            className={`${buttonClasses({ variant: "ghost", size: "sm" })} h-11 px-2 align-baseline sm:h-auto sm:px-1 sm:py-0`}
           >
             <ReceiptText className="size-3.5" aria-hidden="true" />
             Open appointment

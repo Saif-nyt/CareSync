@@ -41,7 +41,7 @@ export function HowItWorks() {
           align="center"
         />
 
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(({ icon: Icon, title, description }, index) => (
             <li key={title} className="relative">
               {index < steps.length - 1 ? (

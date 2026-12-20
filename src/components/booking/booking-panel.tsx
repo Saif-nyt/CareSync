@@ -213,23 +213,23 @@ export function BookingPanel({
       <div className="flex flex-col gap-4">
         <h3 className="text-base font-semibold tracking-tight">Review your appointment</h3>
 
-        <dl className="grid gap-2 rounded-lg bg-surface-muted p-4 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">Specialist</dt>
-            <dd className="font-medium">{doctorName}</dd>
+        <dl className="grid grid-cols-1 gap-2 rounded-lg bg-surface-muted p-4 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="shrink-0 text-muted-foreground">Specialist</dt>
+            <dd className="min-w-0 break-words text-right font-medium">{doctorName}</dd>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-muted-foreground">When</dt>
-            <dd className="font-medium">
+          <div className="flex justify-between gap-3">
+            <dt className="shrink-0 text-muted-foreground">When</dt>
+            <dd className="min-w-0 text-right font-medium">
               {dayLabel(selectedSlot.startAt)}, {timeLabel(selectedSlot.startAt)} –{" "}
               {timeLabel(selectedSlot.endAt)}
             </dd>
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Mode</dt>
-            <dd className="font-medium">{mode === "ONLINE" ? "Online video" : "In person"}</dd>
+            <dd className="text-right font-medium">{mode === "ONLINE" ? "Online video" : "In person"}</dd>
           </div>
-          <div className="flex justify-between border-t border-border pt-2">
+          <div className="flex justify-between gap-3 border-t border-border pt-2">
             <dt className="text-muted-foreground">Consultation fee</dt>
             <dd className="font-semibold">{formatFee(selectedSlot.fee)}</dd>
           </div>
@@ -279,7 +279,7 @@ export function BookingPanel({
               }}
               aria-pressed={activeDay === key}
               className={cn(
-                "flex min-w-0 flex-col items-center rounded-md border px-1.5 py-2 text-center transition-colors",
+                "flex min-h-11 min-w-0 flex-col items-center justify-center rounded-md border px-1.5 py-2 text-center transition-colors",
                 activeDay === key
                   ? "border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-950 dark:text-primary-200"
                   : "border-border bg-surface text-foreground hover:border-primary-300",
@@ -309,7 +309,7 @@ export function BookingPanel({
               onClick={() => setSelectedSlotId(slot._id)}
               aria-pressed={selectedSlotId === slot._id}
               className={cn(
-                "rounded-md border px-2 py-2 text-sm transition-colors",
+                "min-h-11 rounded-md border px-2 py-2 text-sm transition-colors",
                 selectedSlotId === slot._id
                   ? "border-primary-500 bg-primary-50 font-medium text-primary-800 dark:bg-primary-950 dark:text-primary-200"
                   : "border-border bg-surface hover:border-primary-300",
@@ -336,7 +336,7 @@ export function BookingPanel({
               onClick={() => setMode(value)}
               aria-pressed={mode === value}
               className={cn(
-                "flex items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm transition-colors",
+                "flex min-h-11 items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-sm transition-colors",
                 mode === value
                   ? "border-primary-500 bg-primary-50 font-medium text-primary-800 dark:bg-primary-950 dark:text-primary-200"
                   : "border-border bg-surface hover:border-primary-300",
@@ -360,7 +360,7 @@ export function BookingPanel({
           rows={2}
           maxLength={500}
           placeholder="Briefly describe your symptoms or the reason for this consultation."
-          className="mt-1.5 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25"
+          className="mt-1.5 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-base focus:border-primary-500 focus:outline-none focus:ring-[3px] focus:ring-primary-500/25 sm:text-sm"
         />
       </div>
 

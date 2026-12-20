@@ -27,7 +27,7 @@ function CheckoutPageFallback() {
       >
         <Skeleton className="h-4 w-52" />
         <Skeleton className="h-10 w-80 max-w-full" />
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <Skeleton className="h-72 w-full rounded-lg" />
           <Skeleton className="h-72 w-full rounded-lg" />
         </div>

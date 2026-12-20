@@ -218,7 +218,7 @@ export function PatientRecords() {
             <CardContent>
               {isEditing ? (
                 <form onSubmit={saveProfile} noValidate className="flex flex-col gap-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field label="Blood group" htmlFor="record-blood-group">
                       <Select
                         id="record-blood-group"
@@ -308,7 +308,7 @@ export function PatientRecords() {
                   </div>
                 </form>
               ) : (
-                <dl className="grid gap-4 sm:grid-cols-2">
+                <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="rounded-md bg-surface-muted p-4">
                     <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Blood group
@@ -387,7 +387,7 @@ export function PatientRecords() {
               </p>
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
-              <form onSubmit={submitSymptom} noValidate className="grid gap-4 rounded-lg border border-border bg-surface-muted p-4 sm:grid-cols-[1fr_10rem]">
+              <form onSubmit={submitSymptom} noValidate className="grid grid-cols-1 gap-4 rounded-lg border border-border bg-surface-muted p-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
                 <div className="flex flex-col gap-4 sm:col-span-2">
                   <Field
                     label="Symptom"
@@ -465,7 +465,7 @@ export function PatientRecords() {
             </CardContent>
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -498,7 +498,7 @@ export function PatientRecords() {
                         <AttachmentDownloads attachments={record.attachments} />
                         <Link
                           href={`/dashboard/patient/appointments/${record.appointmentId}`}
-                          className="mt-3 inline-block text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                          className="mt-3 inline-flex min-h-11 items-center text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                         >
                           View appointment
                         </Link>

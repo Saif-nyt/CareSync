@@ -59,7 +59,7 @@ export function CtaBand() {
               </p>
               <a
                 href={`tel:${contactDetails.appointmentHelpline.replace(/\s+/g, "")}`}
-                className="mt-2 block text-xl font-semibold tracking-tight text-white underline-offset-4 hover:underline"
+                className="mt-2 inline-flex min-h-11 items-center text-xl font-semibold tracking-tight text-white underline-offset-4 hover:underline sm:min-h-0"
               >
                 {contactDetails.appointmentHelpline}
               </a>

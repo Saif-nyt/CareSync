@@ -74,7 +74,7 @@ function DetailSkeleton() {
           <Skeleton className="h-4 w-40" />
         </div>
       </div>
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-11/12" />
@@ -122,7 +122,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
           <nav aria-label="Breadcrumb" className="mb-6">
             <ol className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <li>
-                <Link href="/" className="underline-offset-4 hover:text-foreground hover:underline">
+                <Link href="/" className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0">
                   Home
                 </Link>
               </li>
@@ -130,7 +130,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
               <li>
                 <Link
                   href="/specialists"
-                  className="underline-offset-4 hover:text-foreground hover:underline"
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:text-foreground hover:underline sm:min-h-0"
                 >
                   Specialists
                 </Link>
@@ -181,7 +181,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
         </Container>
       </div>
 
-      <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_20rem] sm:py-14">
+      <Container className="grid grid-cols-1 gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_20rem] sm:py-14">
         {doctor.isDemoProfile ? (
           <div
             role="note"
@@ -216,7 +216,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
 
           <section>
             <h2 className="text-xl font-semibold tracking-tight">Profile details</h2>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {facts.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="rounded-lg border border-border bg-surface p-4">
                   <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">

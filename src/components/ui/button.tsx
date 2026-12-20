@@ -23,10 +23,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 rounded-md px-3.5 text-sm",
+  sm: "h-11 rounded-md px-3.5 text-sm sm:h-9",
   md: "h-11 rounded-md px-5 text-sm",
   lg: "h-12 rounded-lg px-6 text-base",
-  icon: "size-10 rounded-md",
+  icon: "size-11 rounded-md sm:size-10",
 };
 
 export interface ButtonStyleOptions {

@@ -161,7 +161,7 @@ export function Menu({
           role="menu"
           aria-label={label}
           className={cn(
-            "absolute z-50 mt-2 w-64 origin-top overflow-hidden rounded-lg border border-border bg-surface p-1.5 shadow-popover animate-scale-in",
+            "absolute z-50 mt-2 max-h-[min(70dvh,calc(100dvh-5.5rem))] w-64 max-w-[calc(100vw-1rem)] origin-top overflow-y-auto overscroll-contain rounded-lg border border-border bg-surface p-1.5 shadow-popover animate-scale-in",
             align === "end" ? "right-0" : "left-0",
           )}
         >
@@ -171,7 +171,7 @@ export function Menu({
             {items.map((item) => {
               const Icon = item.icon;
               const classes = cn(
-                "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
+                "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors",
                 item.tone === "danger"
                   ? "text-danger-700 hover:bg-danger-50 dark:text-danger-400 dark:hover:bg-danger-700/15"
                   : "text-foreground hover:bg-surface-muted",

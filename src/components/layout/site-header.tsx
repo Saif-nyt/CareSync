@@ -28,14 +28,14 @@ export function SiteHeader() {
         <Container className="flex h-16 items-center justify-between gap-4">
           <Logo />
 
-          <Suspense fallback={<div className="hidden lg:block" aria-hidden="true" />}>
+          <Suspense fallback={<div className="hidden xl:block" aria-hidden="true" />}>
             <NavLinks />
           </Suspense>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <UserMenu />
-            <Suspense fallback={<div className="size-10 lg:hidden" aria-hidden="true" />}>
+            <Suspense fallback={<div className="size-11 xl:hidden" aria-hidden="true" />}>
               <MobileNav />
             </Suspense>
           </div>

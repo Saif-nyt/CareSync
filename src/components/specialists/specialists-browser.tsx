@@ -134,7 +134,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <aside aria-label="Filter specialists">
         <div className="rounded-lg border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24">
           <div className="flex items-center justify-between gap-3">
@@ -147,7 +147,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
               onClick={() => setFiltersOpen((open) => !open)}
               aria-expanded={filtersOpen}
               aria-controls="specialist-filters"
-              className="flex items-center gap-2 rounded-md text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 lg:hidden"
+              className="-mx-1 flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 lg:hidden"
             >
               <SlidersHorizontal className="size-4 text-primary-600" aria-hidden="true" />
               Filters
@@ -168,7 +168,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1 rounded text-xs font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded px-2 text-xs font-medium text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
               >
                 <X className="size-3" aria-hidden="true" />
                 Clear
@@ -314,7 +314,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
             </Button>
           </div>
         ) : isLoading ? (
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
             {[0, 1, 2, 3].map((key) => (
               <li key={key}>
                 <Skeleton className="h-72 rounded-lg" />
@@ -331,7 +331,7 @@ export function SpecialistsBrowser({ departments }: SpecialistsBrowserProps) {
           />
         ) : (
           <>
-            <ul className="mt-6 grid gap-6 sm:grid-cols-2">
+            <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
               {result.items.map((specialist) => (
                 <li key={specialist._id} className="h-full">
                   <SpecialistCard specialist={specialist} />

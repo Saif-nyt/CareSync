@@ -15,9 +15,9 @@ export const metadata = {
 
 function BrowserSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
       <Skeleton className="h-96 rounded-lg" />
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {[0, 1, 2, 3].map((key) => (
           <Skeleton key={key} className="h-72 rounded-lg" />
         ))}

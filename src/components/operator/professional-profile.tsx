@@ -311,7 +311,7 @@ export function ProfessionalProfile() {
               {verificationStatus === "VERIFIED" && profile ? (
                 <Link
                   href={`/specialists/${profile._id}`}
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                 >
                   View public listing
                   <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -351,7 +351,7 @@ export function ProfessionalProfile() {
                 </p>
               ) : null}
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Headline" htmlFor="doctor-headline" required error={fieldErrors.headline}>
                   <Input
                     id="doctor-headline"
@@ -429,7 +429,7 @@ export function ProfessionalProfile() {
                 />
               </Field>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field
                   label="Years of experience"
                   htmlFor="doctor-experience"
@@ -557,7 +557,7 @@ export function ProfessionalProfile() {
             </form>
           ) : profile ? (
             <div className="flex flex-col gap-5">
-              <dl className="grid gap-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-md bg-surface-muted p-4">
                   <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Headline
@@ -674,7 +674,7 @@ export function ProfessionalProfile() {
                       href={credential.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-primary-700 underline-offset-4 hover:underline sm:min-h-0 dark:text-primary-400"
                     >
                       Open document
                       <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -689,7 +689,7 @@ export function ProfessionalProfile() {
               noValidate
               className="flex flex-col gap-4 rounded-lg border border-border bg-surface-muted p-4"
             >
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Credential label" htmlFor="credential-label" required>
                   <Input
                     id="credential-label"

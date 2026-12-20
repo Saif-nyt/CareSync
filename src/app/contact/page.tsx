@@ -33,7 +33,7 @@ export default function ContactPage() {
         description="Questions about a booking, a verification status or your account — our support team answers within one working day."
       />
 
-      <Container className="grid gap-8 py-10 lg:grid-cols-[1.3fr_1fr] sm:py-14">
+      <Container className="grid grid-cols-1 gap-8 py-10 lg:grid-cols-[1.3fr_minmax(0,1fr)] sm:py-14">
         <section aria-labelledby="contact-form-heading">
           <h2 id="contact-form-heading" className="text-xl font-semibold tracking-tight">
             Send us a message
@@ -59,7 +59,7 @@ export default function ContactPage() {
             <CardContent className="flex flex-col gap-1.5">
               <a
                 href={`tel:${contactDetails.appointmentHelpline.replace(/\s+/g, "")}`}
-                className="text-lg font-semibold tracking-tight underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight underline-offset-4 hover:underline sm:min-h-0"
               >
                 {contactDetails.appointmentHelpline}
               </a>
@@ -86,7 +86,7 @@ export default function ContactPage() {
                 <div className="rounded-md bg-white/70 p-3 dark:bg-black/20">
                   <dt className="text-xs">Ambulance</dt>
                   <dd className="text-lg font-semibold tracking-tight">
-                    <a href="tel:999" className="underline-offset-4 hover:underline">
+                    <a href="tel:999" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline sm:min-h-0">
                       {contactDetails.emergencyAmbulance}
                     </a>
                   </dd>
@@ -94,7 +94,7 @@ export default function ContactPage() {
                 <div className="rounded-md bg-white/70 p-3 dark:bg-black/20">
                   <dt className="text-xs">National health line</dt>
                   <dd className="text-lg font-semibold tracking-tight">
-                    <a href="tel:16263" className="underline-offset-4 hover:underline">
+                    <a href="tel:16263" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline sm:min-h-0">
                       {contactDetails.nationalHealthLine}
                     </a>
                   </dd>
@@ -113,7 +113,7 @@ export default function ContactPage() {
             <CardContent className="flex flex-col gap-3 text-sm">
               <a
                 href={`mailto:${contactDetails.supportEmail}`}
-                className="font-medium underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:underline sm:min-h-0"
               >
                 {contactDetails.supportEmail}
               </a>
