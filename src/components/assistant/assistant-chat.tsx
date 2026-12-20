@@ -634,7 +634,7 @@ export function AssistantChat() {
   );
 }
 
-function AssistantWorkspace() {
+export function AssistantWorkspace({ embedded = false }: { embedded?: boolean }) {
   const { toast } = useToast();
 
   const [conversations, setConversations] = useState<AssistantConversation[]>([]);
@@ -878,16 +878,34 @@ function AssistantWorkspace() {
     onRequestDelete: (conversation: AssistantConversation) => setDeleteTarget(conversation),
   };
 
+  const logHeight = embedded
+    ? "min-h-0 flex-1"
+    : "h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)]";
+  const logPadding = embedded ? "px-4 py-3 sm:px-5" : "px-4 py-5 sm:px-6";
+
   return (
     <>
-      <Card className="overflow-hidden">
-        <div className="flex flex-col md:flex-row">
-          <aside className="hidden w-64 shrink-0 border-r border-border bg-surface-muted md:block">
+      <Card
+        className={cn(
+          "overflow-hidden",
+          embedded && "flex min-h-0 flex-1 flex-col rounded-none border-0 shadow-none transition-none",
+        )}
+      >
+        <div className={cn("flex flex-col", embedded ? "min-h-0 flex-1" : "md:flex-row")}>
+          <aside
+            className={cn(
+              "hidden w-64 shrink-0 border-r border-border bg-surface-muted",
+              !embedded && "md:block",
+            )}
+          >
             <HistoryList {...historyProps} />
           </aside>
 
-          <section className="flex min-w-0 flex-1 flex-col" aria-label="Chat">
-            <div className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <section
+            className={cn("flex min-w-0 flex-1 flex-col", embedded && "min-h-0")}
+            aria-label="Chat"
+          >
+            <div className="flex shrink-0 flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-600 text-white"
@@ -905,7 +923,12 @@ function AssistantWorkspace() {
                 </div>
               </div>
 
-              <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5 md:hidden">
+              <div
+                className={cn(
+                  "grid shrink-0 grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-1.5",
+                  !embedded && "md:hidden",
+                )}
+              >
                 <Button
                   variant="outline"
                   size="sm"
@@ -931,12 +954,19 @@ function AssistantWorkspace() {
             </div>
 
             {historyOpen ? (
-              <div id="assistant-mobile-history" className="border-b border-border bg-surface-muted md:hidden">
+              <div
+                id="assistant-mobile-history"
+                className={cn(
+                  "shrink-0 border-b border-border bg-surface-muted",
+                  !embedded && "md:hidden",
+                  embedded && "max-h-[40%] overflow-y-auto overscroll-contain",
+                )}
+              >
                 <HistoryList {...historyProps} />
               </div>
             ) : null}
 
-            <div className="flex items-start gap-2.5 border-b border-warning-500/25 bg-warning-50 px-4 py-3 text-xs leading-relaxed text-warning-700 dark:bg-warning-700/10 dark:text-warning-100 sm:px-6">
+            <div className="flex shrink-0 items-start gap-2.5 border-b border-warning-500/25 bg-warning-50 px-4 py-3 text-xs leading-relaxed text-warning-700 dark:bg-warning-700/10 dark:text-warning-100 sm:px-6">
               <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p>
                 <strong className="font-semibold">General health information only.</strong> The
@@ -947,12 +977,12 @@ function AssistantWorkspace() {
             </div>
 
             {isInitialLoading ? (
-              <div className="h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] overflow-hidden px-4 py-5 sm:px-6" role="status" aria-live="polite">
+              <div className={cn(logHeight, logPadding, "overflow-hidden")} role="status" aria-live="polite">
                 <ChatSkeleton />
                 <span className="sr-only">Loading your conversations…</span>
               </div>
             ) : initialError && conversations.length === 0 ? (
-              <div className="flex h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] items-center px-4 py-5 sm:px-6">
+              <div className={cn(logHeight, logPadding, "flex items-center")}>
                 <ErrorPanel className="w-full" message={initialError} onRetry={retryInitialLoad} />
               </div>
             ) : (
@@ -963,7 +993,7 @@ function AssistantWorkspace() {
                 aria-relevant="additions text"
                 aria-busy={isSending}
                 aria-label="Conversation messages"
-                className="flex h-[54dvh] max-h-[600px] min-h-[min(340px,65dvh)] flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
+                className={cn(logHeight, logPadding, "flex flex-col gap-5 overflow-y-auto overscroll-contain")}
               >
                 {isConversationLoading ? (
                   <ChatSkeleton />
@@ -1000,7 +1030,13 @@ function AssistantWorkspace() {
             )}
 
             {!isInitialLoading && !(initialError && conversations.length === 0) ? (
-              <form onSubmit={handleSubmit} className="border-t border-border bg-surface p-3 sm:p-4">
+              <form
+                onSubmit={handleSubmit}
+                className={cn(
+                  "shrink-0 border-t border-border bg-surface",
+                  embedded ? "p-3" : "p-3 sm:p-4",
+                )}
+              >
                 <div className="flex items-end gap-2 rounded-xl border border-border-strong bg-surface p-2 transition-[border-color,box-shadow] focus-within:border-primary-500 focus-within:ring-[3px] focus-within:ring-primary-500/20">
                   <label htmlFor="assistant-message-input" className="sr-only">
                     Message to the AI Health Assistant
@@ -1013,7 +1049,7 @@ function AssistantWorkspace() {
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={handleKeyDown}
                     maxLength={MAX_MESSAGE_LENGTH}
-                    placeholder="Ask a general health question…"
+                    placeholder="Ask a health question…"
                     className="max-h-36 min-h-11 flex-1 resize-none bg-transparent px-2 py-1.5 text-base sm:min-h-10 leading-relaxed text-foreground outline-none placeholder:text-ink-400 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                   />
                   <Button
@@ -1030,7 +1066,7 @@ function AssistantWorkspace() {
                     )}
                   </Button>
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[0.6875rem] text-muted-foreground">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[0.6875rem] text-muted-foreground [@media(max-height:30rem)]:hidden">
                   <span>Press Enter to send · Shift + Enter for a new line</span>
                   {input.length > 1600 ? (
                     <span
