@@ -1,10 +1,11 @@
 "use client";
 
-import { FilePlus2, Pill, Plus, Trash2 } from "lucide-react";
+import { FilePlus2, Paperclip, Pill, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import { useToast } from "@/components/providers/toast-provider";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
+import { AttachmentDownloads } from "@/components/records/attachment-downloads";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import type { ClinicalRecord, Prescription } from "@/lib/api";
@@ -12,6 +13,7 @@ import {
   createConsultationNote,
   createPrescription,
   getAppointmentRecords,
+  type NewAttachmentInput,
 } from "@/lib/endpoints";
 import { formatDateTime } from "@/lib/format";
 import { describeError, useAsyncData } from "@/lib/use-async-data";
@@ -56,6 +58,54 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
   const [noteError, setNoteError] = useState<string | null>(null);
   const [isSavingNote, setIsSavingNote] = useState(false);
 
+  // Secure consultation-note attachments (PDF / PNG / JPEG / WebP, max 1.5 MB, max 2).
+  const [attachments, setAttachments] = useState<NewAttachmentInput[]>([]);
+  const [attachmentLabel, setAttachmentLabel] = useState("");
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+
+  function onPickAttachment(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setAttachmentError(null);
+
+    if (attachments.length >= 2) {
+      setAttachmentError("You can attach at most 2 files to a consultation note.");
+      return;
+    }
+    const allowed = ["application/pdf", "image/png", "image/jpeg", "image/webp"] as const;
+    if (!allowed.includes(file.type as (typeof allowed)[number])) {
+      setAttachmentError("Attachments must be PDF, PNG, JPEG or WebP files.");
+      return;
+    }
+    if (file.size > 1_500_000) {
+      setAttachmentError("Each attachment must be 1.5 MB or smaller.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result ?? "");
+      const base64 = result.includes(",") ? result.slice(result.indexOf(",") + 1) : result;
+      if (!base64) {
+        setAttachmentError("The file could not be read. Try another file.");
+        return;
+      }
+      setAttachments((current) => [
+        ...current,
+        {
+          label: attachmentLabel.trim() || file.name,
+          fileName: file.name,
+          mimeType: file.type as NewAttachmentInput["mimeType"],
+          dataBase64: base64,
+        },
+      ]);
+      setAttachmentLabel("");
+    };
+    reader.onerror = () => setAttachmentError("The file could not be read. Try another file.");
+    reader.readAsDataURL(file);
+  }
+
   const [items, setItems] = useState<PrescriptionItemDraft[]>([{ ...emptyItem }]);
   const [advice, setAdvice] = useState("");
   const [rxError, setRxError] = useState<string | null>(null);
@@ -81,6 +131,7 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
         diagnosis: diagnosis.trim(),
         notes: notes.trim(),
         followUp: followUp.trim() || undefined,
+        ...(attachments.length > 0 ? { attachments } : {}),
       });
       setData((current) =>
         current
@@ -90,6 +141,9 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
       setDiagnosis("");
       setNotes("");
       setFollowUp("");
+      setAttachments([]);
+      setAttachmentLabel("");
+      setAttachmentError(null);
       toast({ tone: "success", title: "Consultation note saved" });
     } catch (cause) {
       const message = describeError(cause);
@@ -202,6 +256,7 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
                     {record.followUp}
                   </p>
                 ) : null}
+                <AttachmentDownloads attachments={record.attachments} />
               </div>
             ))}
             {data.prescriptions.map((prescription) => (
@@ -276,6 +331,55 @@ export function AppointmentClinicalPanel({ appointmentId }: { appointmentId: str
               placeholder="e.g. Review in 4 weeks with blood pressure log"
             />
           </Field>
+          <Field
+            label="Attachment label (optional)"
+            htmlFor={`note-attachment-label-${appointmentId}`}
+          >
+            <Input
+              id={`note-attachment-label-${appointmentId}`}
+              value={attachmentLabel}
+              onChange={(event) => setAttachmentLabel(event.target.value)}
+              maxLength={80}
+              placeholder="e.g. ECG report"
+            />
+          </Field>
+          <Field
+            label="Attach file (optional)"
+            htmlFor={`note-attachment-${appointmentId}`}
+            error={attachmentError ?? undefined}
+            hint="PDF, PNG, JPEG or WebP · up to 1.5 MB each · maximum 2 files. Files are stored privately and downloadable only by you, your patient and administrators."
+          >
+            <Input
+              id={`note-attachment-${appointmentId}`}
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+              onChange={onPickAttachment}
+              disabled={attachments.length >= 2}
+            />
+          </Field>
+          {attachments.length > 0 ? (
+            <ul className="flex flex-wrap gap-2" aria-label="Files to attach">
+              {attachments.map((item, index) => (
+                <li
+                  key={`${item.fileName}-${index}`}
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs"
+                >
+                  <Paperclip className="size-3.5 shrink-0 text-primary-600" aria-hidden="true" />
+                  <span className="truncate">
+                    {item.label} ({item.fileName})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachments((current) => current.filter((_, i) => i !== index))}
+                    aria-label={`Remove ${item.label}`}
+                    className="rounded-full p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-600"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {noteError ? (
             <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
               {noteError}

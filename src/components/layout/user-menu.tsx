@@ -1,15 +1,16 @@
 "use client";
 
-import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { ChevronDown, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 
+import { getRoleShortcuts } from "@/components/layout/role-shortcuts";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSignOut } from "@/hooks/use-sign-out";
-import { ROLE_HOME, ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
+import { ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 
 /**
@@ -54,29 +55,30 @@ export function UserMenu() {
   }
 
   const role = user.role ?? "USER";
-  const home = ROLE_HOME[role];
   const verification = user.verificationStatus ? VERIFICATION_COPY[user.verificationStatus] : null;
 
+  // Role-specific shortcuts from the trusted session role (never client-supplied).
+  const shortcutItems: MenuItem[] = getRoleShortcuts(role, user.providerType).map((shortcut) => ({
+    key: shortcut.key,
+    label: shortcut.label,
+    icon: shortcut.icon,
+    href: shortcut.href,
+  }));
+
   const items: MenuItem[] = [
-    {
-      key: "dashboard",
-      label: "Dashboard",
-      description: home.dashboardHref,
-      icon: LayoutDashboard,
-      href: home.dashboardHref,
-    },
+    ...shortcutItems,
     {
       key: "profile",
-      label: "Profile settings",
+      label: "Profile Settings",
       icon: Settings,
       href: "/dashboard/settings",
+      separatorBefore: true,
     },
     {
       key: "sign-out",
-      label: isSigningOut ? "Signing out…" : "Sign out",
+      label: isSigningOut ? "Signing out…" : "Sign Out",
       icon: LogOut,
       tone: "danger",
-      separatorBefore: true,
       onSelect: () => {
         void signOutNow();
       },
@@ -89,7 +91,7 @@ export function UserMenu() {
       items={items}
       header={
         <div className="flex items-start gap-3">
-          <Avatar name={user.name} />
+          <Avatar name={user.name} src={user.image} />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
@@ -111,7 +113,7 @@ export function UserMenu() {
       }
       trigger={
         <span className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-surface-muted">
-          <Avatar name={user.name} size="sm" />
+          <Avatar name={user.name} src={user.image} size="sm" />
           <span className="hidden min-w-0 flex-col items-start lg:flex">
             <span className="max-w-[9rem] truncate text-sm font-medium leading-tight">{user.name}</span>
             <span className="text-xs leading-tight text-muted-foreground">{ROLE_LABELS[role]}</span>

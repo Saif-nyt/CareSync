@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/common/logo";
 import { NavLinks } from "@/components/layout/nav-links";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 
 /**
@@ -32,6 +33,7 @@ export function SiteHeader() {
           </Suspense>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <UserMenu />
             <Suspense fallback={<div className="size-10 lg:hidden" aria-hidden="true" />}>
               <MobileNav />

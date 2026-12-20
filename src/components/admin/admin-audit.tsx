@@ -17,6 +17,8 @@ import { useAsyncData } from "@/lib/use-async-data";
 
 const ACTION_META: Record<string, { label: string; tone: Tone }> = {
   DOCTOR_VERIFIED: { label: "Practitioner verified", tone: "success" },
+  DOCTOR_BADGE_VISIBILITY_CHANGED: { label: "Verification badge visibility changed", tone: "info" },
+  DOCTOR_CLINIC_AFFILIATION_CHANGED: { label: "Clinic affiliation changed", tone: "info" },
   DOCTOR_REJECTED: { label: "Practitioner rejected", tone: "danger" },
   USER_ROLE_CHANGED: { label: "User role changed", tone: "accent" },
   USER_SUSPENDED: { label: "User suspended", tone: "danger" },

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { useToast } from "@/components/providers/toast-provider";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
+import { AttachmentDownloads } from "@/components/records/attachment-downloads";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -494,6 +495,7 @@ export function PatientRecords() {
                             {record.followUp}
                           </p>
                         ) : null}
+                        <AttachmentDownloads attachments={record.attachments} />
                         <Link
                           href={`/dashboard/patient/appointments/${record.appointmentId}`}
                           className="mt-3 inline-block text-xs font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-400"

@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, Printer, ReceiptText } from "lucide-react";
+import { ArrowLeft, FileDown, Printer, ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { Logo } from "@/components/common/logo";
 import { PaymentStatusBadge } from "@/components/payments/payment-status-badge";
@@ -12,8 +12,9 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { ErrorPanel } from "@/components/dashboard/panel-states";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/providers/toast-provider";
 import type { Payment } from "@/lib/api";
-import { getPayment } from "@/lib/endpoints";
+import { downloadPaymentInvoice, getPayment } from "@/lib/endpoints";
 import { formatDateTime, formatFee } from "@/lib/format";
 import { formatChargeAmount, formatDepartment, PAYMENT_STATUS } from "@/lib/payment-status";
 import { useAuth } from "@/lib/session";
@@ -55,7 +56,34 @@ function Row({ label, value, mono }: { label: string; value: string; mono?: bool
 /** Printable payment receipt / transaction summary for one payment. */
 export function PaymentReceipt({ paymentId }: { paymentId: string }) {
   const router = useRouter();
+  const { toast } = useToast();
   const { isPending: isAuthPending, isAuthenticated } = useAuth();
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+
+  async function onDownloadPdf() {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    try {
+      const { blob, filename } = await downloadPaymentInvoice(paymentId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename || `CareSync-Invoice-${paymentId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast({ tone: "success", title: "Invoice downloaded", description: "Your PDF invoice has been saved." });
+    } catch (cause) {
+      toast({
+        tone: "error",
+        title: "Could not download the invoice",
+        description: cause instanceof Error ? cause.message : "Please try again in a moment.",
+      });
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  }
 
   const { data: payment, error, isLoading, reload } = useAsyncData<Payment>(
     () => getPayment(paymentId),
@@ -111,10 +139,16 @@ export function PaymentReceipt({ paymentId }: { paymentId: string }) {
             <ArrowLeft className="size-4" aria-hidden="true" />
             Payment history
           </Link>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="size-4" aria-hidden="true" />
-            Print / save as PDF
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Button variant="outline" size="sm" onClick={() => void onDownloadPdf()} disabled={isDownloadingPdf}>
+              <FileDown className="size-4" aria-hidden="true" />
+              {isDownloadingPdf ? "Preparing PDF…" : "Download PDF invoice"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
+              <Printer className="size-4" aria-hidden="true" />
+              Print / save as PDF
+            </Button>
+          </div>
         </div>
 
         <Card className="mt-4 overflow-hidden print:border-0 print:shadow-none">

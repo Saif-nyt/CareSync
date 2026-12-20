@@ -149,7 +149,12 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                 {doctor.isDemoProfile ? (
                   <DemoProfileBadge />
                 ) : (
-                  <VerificationBadge verified={doctor.verificationStatus === "VERIFIED"} />
+                  <VerificationBadge
+                    verified={
+                      doctor.verificationStatus === "VERIFIED" &&
+                      doctor.verifiedBadgeVisible !== false
+                    }
+                  />
                 )}
               </div>
 
@@ -312,7 +317,7 @@ async function SpecialistDetail({ params }: SpecialistPageProps) {
                 </p>
               ) : null}
 
-              <div className="border-t border-border pt-4">
+              <div id="booking" className="scroll-mt-24 border-t border-border pt-4">
                 <BookingPanelWithAuth
                   doctorId={doctor._id}
                   doctorName={doctor.name}

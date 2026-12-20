@@ -127,6 +127,51 @@ export async function apiRequest<TData>(
   return payload as TData;
 }
 
+/**
+ * Authenticated binary download (PDF invoices, clinical attachments). Uses the
+ * same credentials and error normalisation as `apiRequest`.
+ */
+export async function apiDownload(
+  path: string,
+): Promise<{ blob: Blob; filename: string | null }> {
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+  } catch (cause) {
+    throw new ApiError(
+      "Could not reach the CareSync API. Check that the server is running.",
+      0,
+      cause,
+    );
+  }
+
+  if (!response.ok) {
+    let payload: unknown = null;
+    const text = await response.text();
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = null;
+      }
+    }
+    throw new ApiError(
+      errorMessage(payload, `Download failed with status ${response.status}.`),
+      response.status,
+      payload,
+    );
+  }
+
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  return { blob: await response.blob(), filename: match?.[1] ?? null };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Domain types — mirrors the API payloads                                    */
 /* -------------------------------------------------------------------------- */
@@ -170,6 +215,8 @@ export interface DoctorSummary {
   verificationStatus: "PENDING" | "VERIFIED" | "REJECTED";
   /** Curated demonstration profile; clearly labelled and never a real clinician. */
   isDemoProfile?: boolean;
+  /** Admin-controlled visibility of the public "Verified" badge (false unless genuinely verified). */
+  verifiedBadgeVisible?: boolean;
   ratingAvg: number;
   ratingCount: number;
 }
@@ -179,6 +226,8 @@ export interface DoctorDetail extends DoctorSummary {
   credentials?: Array<{ label: string; url: string }>;
   clinicName?: string | null;
   verificationNotes?: string | null;
+  /** Admin view: whether the public verification badge is currently shown. */
+  badgeVisible?: boolean;
 }
 
 export type VerificationStatus = "PENDING" | "VERIFIED" | "REJECTED";
@@ -211,6 +260,7 @@ export interface Slot {
   _id: string;
   doctorId: string;
   doctorName: string;
+  clinicId?: string | null;
   startAt: string;
   endAt: string;
   fee: number;
@@ -379,6 +429,7 @@ export interface ClinicalRecord {
   diagnosis: string;
   notes: string;
   followUp?: string | null;
+  attachments?: RecordAttachment[];
   createdAt: string;
 }
 
@@ -474,13 +525,75 @@ export interface AssistantConversation {
   messageCount: number;
 }
 
+export interface RecommendedSlot {
+  id: string;
+  startAt: string;
+  endAt: string;
+  mode: ConsultationMode;
+  fee: number;
+}
+
+export interface RecommendedSpecialist {
+  id: string;
+  name: string;
+  specialty: string;
+  departmentSlug: string;
+  consultationFee: number;
+  ratingAvg: number;
+  ratingCount: number;
+  isDemoProfile: boolean;
+  verifiedBadgeVisible: boolean;
+  nextSlots: RecommendedSlot[];
+}
+
 export interface AssistantMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   kind: "standard" | "emergency";
   emergency: boolean;
+  /** Genuine bookable specialists relevant to a standard assistant reply. */
+  recommendations?: RecommendedSpecialist[];
   createdAt: string;
+}
+
+export interface TrustMetrics {
+  completedConsultations: number;
+  verifiedSpecialists: number;
+  departments: number;
+  averageRating: number;
+  ratingCount: number;
+}
+
+export interface PublicTestimonial {
+  id: string;
+  patientDisplayName: string;
+  rating: number;
+  comment: string;
+  doctorName: string;
+  doctorSpecialty: string;
+  doctorId: string;
+  createdAt: string;
+}
+
+export interface PublicTrustOverview {
+  metrics: TrustMetrics;
+  testimonials: PublicTestimonial[];
+}
+
+export interface RecordAttachment {
+  id: string;
+  label: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface ClinicAffiliation {
+  _id: string;
+  name: string;
+  city: string;
+  area?: string | null;
 }
 
 export interface AssistantChatResult {

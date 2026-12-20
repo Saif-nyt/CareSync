@@ -50,7 +50,23 @@ export default function HomePage() {
         <DepartmentGrid />
       </Suspense>
       <HowItWorks />
-      <TrustSection />
+      <Suspense
+        fallback={
+          <Section className="border-y border-border bg-surface-muted">
+            <Container>
+              <Skeleton className="mx-auto h-8 w-64" />
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((key) => (
+                  <Skeleton key={key} className="h-36 rounded-lg" />
+                ))}
+              </div>
+              <Skeleton className="mx-auto mt-10 h-56 max-w-3xl rounded-xl" />
+            </Container>
+          </Section>
+        }
+      >
+        <TrustSection />
+      </Suspense>
       <CtaBand />
     </>
   );

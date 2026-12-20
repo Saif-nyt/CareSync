@@ -57,7 +57,12 @@ export function SpecialistCard({ specialist, variant = "default" }: SpecialistCa
             {specialist.isDemoProfile ? (
               <DemoProfileBadge />
             ) : (
-              <VerificationBadge verified={specialist.verificationStatus === "VERIFIED"} />
+              <VerificationBadge
+                verified={
+                  specialist.verificationStatus === "VERIFIED" &&
+                  specialist.verifiedBadgeVisible !== false
+                }
+              />
             )}
           </div>
         </div>

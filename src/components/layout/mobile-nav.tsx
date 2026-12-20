@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LogOut, Menu as MenuIcon, MessageCircle, Sparkles, X } from "lucide-react";
+import { ArrowRight, LogOut, Menu as MenuIcon, MessageCircle, Settings, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -8,9 +8,10 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
+import { getRoleShortcuts } from "@/components/layout/role-shortcuts";
 import { useComingSoon, useSignOut } from "@/hooks/use-sign-out";
 import { primaryNav } from "@/data/site";
-import { ROLE_HOME, ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
+import { ROLE_LABELS, VERIFICATION_COPY } from "@/lib/roles";
 import { useAuth } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -159,7 +160,7 @@ export function MobileNav() {
           ) : user ? (
             <div className="flex flex-col gap-3 px-3 py-2">
               <div className="flex items-center gap-3">
-                <Avatar name={user.name} />
+                <Avatar name={user.name} src={user.image} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{user.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
@@ -175,13 +176,27 @@ export function MobileNav() {
                 ) : null}
               </div>
 
-              <Link
-                href={ROLE_HOME[role].dashboardHref}
-                className={cn(buttonClasses({ variant: "outline", size: "sm" }), "w-full justify-between")}
-              >
-                Open dashboard
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
+              <nav aria-label="Account shortcuts" className="flex flex-col gap-0.5">
+                {getRoleShortcuts(role, user.providerType).map((shortcut) => (
+                  <Link
+                    key={shortcut.key}
+                    href={shortcut.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                  >
+                    <shortcut.icon className="size-4 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+                    {shortcut.label}
+                  </Link>
+                ))}
+                <Link
+                  href="/dashboard/settings"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                >
+                  <Settings className="size-4 text-primary-600 dark:text-primary-400" aria-hidden="true" />
+                  Profile Settings
+                </Link>
+              </nav>
 
               <button
                 type="button"

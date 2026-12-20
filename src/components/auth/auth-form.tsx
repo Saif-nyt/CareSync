@@ -28,6 +28,31 @@ interface FieldErrors {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  imageUrl?: string;
+}
+
+/**
+ * Optional profile image URL: absolute http(s) URL pointing at an image file,
+ * at most 500 characters, with no embedded credentials. Mirrors the API rule.
+ */
+export function validateImageUrl(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const message = "Enter a valid http(s) image URL, for example https://example.com/photo.jpg.";
+  if (trimmed.length > 500) return "Keep the image URL under 500 characters.";
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return message;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return message;
+  if (url.username || url.password) return message;
+  if (!url.hostname.includes(".") && url.hostname !== "localhost") return message;
+  if (url.pathname === "/" || url.pathname === "") {
+    return "The link must point to an image file, for example https://example.com/photo.jpg.";
+  }
+  return undefined;
 }
 
 /** Mirrors the API rule: minimum 6 characters with one uppercase and one lowercase letter. */
@@ -61,6 +86,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -134,6 +160,7 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
     if (isSignUp) {
       if (name.trim().length < 2) next.name = "Enter your full name.";
       if (password !== confirmPassword) next.confirmPassword = "The two passwords do not match.";
+      next.imageUrl = validateImageUrl(imageUrl);
     }
 
     return Object.fromEntries(Object.entries(next).filter(([, value]) => Boolean(value)));
@@ -163,6 +190,8 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
         password,
         // Server-side field: the API rejects anything outside PATIENT/DOCTOR/CLINIC.
         providerType: accountType,
+        // Optional profile photo; validated again server-side in the auth hook.
+        ...(imageUrl.trim() ? { image: imageUrl.trim() } : {}),
       } as Parameters<typeof signUp.email>[0]);
 
       setIsSubmitting(false);
@@ -414,6 +443,29 @@ export function AuthForm({ mode, initialAccountType = "PATIENT" }: AuthFormProps
                 <option value="DOCTOR">Doctor — list my availability and see patients</option>
                 <option value="CLINIC">Clinic — manage my facility and its practitioners</option>
               </Select>
+            </Field>
+
+            <Field
+              label="Profile image URL (optional)"
+              htmlFor="auth-image-url"
+              error={errors.imageUrl}
+              hint="Paste a public https link to your photo. You can also upload one later in Profile Settings."
+            >
+              <Input
+                id="auth-image-url"
+                name="imageUrl"
+                type="url"
+                inputMode="url"
+                autoComplete="photo"
+                value={imageUrl}
+                onChange={(event) => {
+                  setImageUrl(event.target.value);
+                  if (errors.imageUrl) setErrors((current) => ({ ...current, imageUrl: undefined }));
+                }}
+                aria-invalid={Boolean(errors.imageUrl)}
+                aria-describedby="auth-image-url-hint"
+                placeholder="https://example.com/your-photo.jpg"
+              />
             </Field>
           </>
         ) : (

@@ -1,4 +1,4 @@
-import { HeartHandshake, ShieldCheck, Target } from "lucide-react";
+import { Building2, HeartHandshake, ShieldCheck, Target, UsersRound } from "lucide-react";
 import Link from "next/link";
 
 import { buttonClasses } from "@/components/ui/button";
@@ -88,6 +88,92 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+        </Container>
+      </Section>
+
+      <Section>
+        <Container>
+          <SectionHeading
+            eyebrow="Who guides CareSync"
+            title="Healthcare advisory team &amp; partner medical centres"
+            description="We publish named advisers and partner institutions only after they have agreed to be listed and their credentials or agreements have been verified."
+          />
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <section
+              aria-labelledby="advisory-team-heading"
+              className="rounded-lg border border-border bg-surface p-6 shadow-card"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="grid size-11 place-items-center rounded-md bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
+                  <UsersRound className="size-5" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                  Profiles coming soon
+                </span>
+              </div>
+              <h3 id="advisory-team-heading" className="mt-4 text-xl font-semibold tracking-tight">
+                Healthcare advisory team
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                Our clinical advisory board is being formalised. Seats are reserved for practising
+                consultants, a registered nurse and a medical ethics adviser who will review clinical
+                safety standards, escalation pathways and AI assistant guardrails.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                No adviser is named on this page until their appointment is confirmed and they have
+                consented to publication. Verified profiles — with qualifications and declared interests
+                — will appear here.
+              </p>
+              <ul className="mt-5 flex flex-col gap-2.5 text-sm">
+                {[
+                  "Practising consultants across core specialties",
+                  "Registered nursing and emergency-care representation",
+                  "Medical ethics and patient-privacy review",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-muted-foreground">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary-600" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section
+              aria-labelledby="partner-centres-heading"
+              className="rounded-lg border border-border bg-surface p-6 shadow-card"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="grid size-11 place-items-center rounded-md bg-accent-50 text-accent-700 dark:bg-accent-900 dark:text-accent-300">
+                  <Building2 className="size-5" aria-hidden="true" />
+                </span>
+                <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                  Onboarding in progress
+                </span>
+              </div>
+              <h3 id="partner-centres-heading" className="mt-4 text-xl font-semibold tracking-tight">
+                Partner medical centres
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                CareSync is onboarding hospitals, diagnostic centres and private clinics in Dhaka and
+                beyond. Partner listings will show the institution&apos;s name, location, facilities and
+                the practitioners affiliated with it.
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                We do not list a hospital, logo or affiliation until a signed partnership and the
+                institution&apos;s written permission are on file. In the meantime you can browse the
+                verified clinics already publishing real availability.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link href="/clinics" className={buttonClasses({ variant: "outline", size: "sm" })}>
+                  Browse verified clinics
+                </Link>
+                <Link href="/contact" className={buttonClasses({ variant: "ghost", size: "sm" })}>
+                  Partnership enquiries
+                </Link>
+              </div>
+            </section>
+          </div>
         </Container>
       </Section>
 

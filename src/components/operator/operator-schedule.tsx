@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  CalendarPlus,
-  CalendarX2,
-  Clock,
-  Pencil,
-  Save,
-  Trash2,
-  Video,
-} from "lucide-react";
+import { Building2, CalendarPlus, CalendarX2, Clock, Pencil, Save, Trash2, Video } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -21,11 +13,12 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input, Select } from "@/components/ui/input";
-import type { ConsultationMode, DoctorDetail, Slot } from "@/lib/api";
+import type { ClinicAffiliation, ConsultationMode, DoctorDetail, Slot } from "@/lib/api";
 import {
   createSlot,
   deleteSlot,
   getMyDoctorProfile,
+  listClinicAffiliations,
   listSlots,
   updateSlot,
 } from "@/lib/endpoints";
@@ -42,6 +35,8 @@ import { describeError, useAsyncData } from "@/lib/use-async-data";
 interface ScheduleData {
   profile: DoctorDetail | null;
   slots: Slot[];
+  /** Verified, active clinics the doctor is authorised to assign to slots. */
+  affiliations: ClinicAffiliation[];
 }
 
 const slotStatusTone = {
@@ -72,11 +67,15 @@ function DoctorSchedule() {
   const { toast } = useToast();
   const { data, error, isLoading, reload } = useAsyncData<ScheduleData>(async () => {
     const profile = await getMyDoctorProfile();
-    if (!profile) return { profile: null, slots: [] };
-    const result = await listSlots({ doctorId: profile._id, limit: 200 });
+    if (!profile) return { profile: null, slots: [], affiliations: [] };
+    const [result, affiliationsResult] = await Promise.all([
+      listSlots({ doctorId: profile._id, limit: 200 }),
+      listClinicAffiliations().catch(() => ({ items: [] as ClinicAffiliation[] })),
+    ]);
     return {
       profile,
       slots: [...result.items].sort((a, b) => a.startAt.localeCompare(b.startAt)),
+      affiliations: affiliationsResult.items,
     };
   }, "operator-schedule");
 
@@ -86,6 +85,8 @@ function DoctorSchedule() {
   const [endTime, setEndTime] = useState("");
   const [fee, setFee] = useState("");
   const [mode, setMode] = useState<ConsultationMode>("ONLINE");
+  /** Empty string = independent practice (clinicId null on the slot). */
+  const [clinicId, setClinicId] = useState<string>("");
   const [formError, setFormError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -94,6 +95,8 @@ function DoctorSchedule() {
 
   const profile = data?.profile ?? null;
   const slots = data?.slots ?? [];
+  const affiliations = data?.affiliations ?? [];
+  const clinicNameById = new Map(affiliations.map((clinic) => [clinic._id, clinic.name]));
 
   function resetForm(defaultFee?: number) {
     setEditingId(null);
@@ -102,6 +105,7 @@ function DoctorSchedule() {
     setEndTime("");
     setFee(defaultFee !== undefined ? String(defaultFee) : "");
     setMode("ONLINE");
+    setClinicId("");
     setFormError(null);
   }
 
@@ -112,6 +116,11 @@ function DoctorSchedule() {
     setEndTime(toTimeInputValue(new Date(slot.endAt)));
     setFee(String(slot.fee));
     setMode(slot.mode);
+    setClinicId(
+      slot.clinicId && affiliations.some((clinic) => clinic._id === slot.clinicId)
+        ? slot.clinicId
+        : "",
+    );
     setFormError(null);
   }
 
@@ -137,11 +146,12 @@ function DoctorSchedule() {
     setIsSaving(true);
     setFormError(null);
     try {
+      const selectedClinicId = clinicId || null;
       if (editingId) {
-        await updateSlot(editingId, { date, startTime, endTime, fee: feeNumber, mode });
+        await updateSlot(editingId, { date, startTime, endTime, fee: feeNumber, mode, clinicId: selectedClinicId });
         toast({ tone: "success", title: "Availability updated" });
       } else {
-        await createSlot({ date, startTime, endTime, fee: feeNumber, mode });
+        await createSlot({ date, startTime, endTime, fee: feeNumber, mode, clinicId: selectedClinicId });
         toast({ tone: "success", title: "Availability added" });
       }
       resetForm(profile?.consultationFee);
@@ -267,6 +277,30 @@ function DoctorSchedule() {
                   </Select>
                 </Field>
 
+                <Field
+                  label="Clinic affiliation (optional)"
+                  htmlFor="slot-clinic"
+                  hint={
+                    affiliations.length === 0
+                      ? "No verified clinics are linked to your account yet. Your slot will be published as an independent practice."
+                      : "Only verified clinics linked to your practitioner profile or operator account are listed."
+                  }
+                >
+                  <Select
+                    id="slot-clinic"
+                    value={clinicId}
+                    onChange={(event) => setClinicId(event.target.value)}
+                  >
+                    <option value="">Independent practice (no clinic)</option>
+                    {affiliations.map((clinic) => (
+                      <option key={clinic._id} value={clinic._id}>
+                        {clinic.name} — {clinic.area ? `${clinic.area}, ` : ""}
+                        {clinic.city}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+
                 {formError ? (
                   <p role="alert" className="rounded-md border border-danger-500/30 bg-danger-50 p-3 text-sm text-danger-700 dark:bg-danger-700/10 dark:text-danger-100">
                     {formError}
@@ -348,8 +382,16 @@ function DoctorSchedule() {
                                 {slot.mode === "ONLINE" ? "Online" : "In-person"}
                               </Badge>
                             </div>
-                            <p className="mt-1.5 text-xs text-muted-foreground">
-                              {formatFee(slot.fee)} consultation fee
+                            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                              <span>{formatFee(slot.fee)} consultation fee</span>
+                              {slot.clinicId ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <Building2 className="size-3" aria-hidden="true" />
+                                  {clinicNameById.get(slot.clinicId) ?? "Affiliated clinic"}
+                                </span>
+                              ) : (
+                                <span>Independent practice</span>
+                              )}
                             </p>
                           </div>
 

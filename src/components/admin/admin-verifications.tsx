@@ -2,6 +2,8 @@
 
 import {
   BadgeCheck,
+  Eye,
+  EyeOff,
   ExternalLink,
   FileCheck2,
   MapPin,
@@ -21,7 +23,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field, Textarea } from "@/components/ui/input";
 import type { DoctorDetail } from "@/lib/api";
-import { listAllDoctorsForAdmin, listPendingDoctors, verifyDoctor } from "@/lib/endpoints";
+import {
+  listAllDoctorsForAdmin,
+  listPendingDoctors,
+  setDoctorBadgeVisibility,
+  verifyDoctor,
+} from "@/lib/endpoints";
 import { formatFee } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 import { cn } from "@/lib/utils";
@@ -71,6 +78,49 @@ export function AdminVerifications() {
   const [notes, setNotes] = useState("");
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+
+  // Separate verification-badge visibility toggle (never changes verification status).
+  const [badgeTarget, setBadgeTarget] = useState<DoctorDetail | null>(null);
+  const [isTogglingBadge, setIsTogglingBadge] = useState(false);
+  const [badgeError, setBadgeError] = useState<string | null>(null);
+
+  function openBadgeToggle(doctor: DoctorDetail) {
+    setBadgeTarget(doctor);
+    setBadgeError(null);
+  }
+
+  function closeBadgeDialog() {
+    if (isTogglingBadge) return;
+    setBadgeTarget(null);
+    setBadgeError(null);
+  }
+
+  async function confirmBadgeToggle() {
+    if (!badgeTarget) return;
+    const nextVisible = badgeTarget.badgeVisible === false;
+    setIsTogglingBadge(true);
+    setBadgeError(null);
+    try {
+      const updated = await setDoctorBadgeVisibility(badgeTarget._id, nextVisible);
+      setData((current) =>
+        current ? current.map((item) => (item._id === updated._id ? updated : item)) : current,
+      );
+      toast({
+        tone: "success",
+        title: nextVisible ? "Verification badge shown" : "Verification badge hidden",
+        description: nextVisible
+          ? `${updated.name}'s public profile and cards now display the verified badge.`
+          : `${updated.name} remains verified and bookable; the badge is hidden from public view.`,
+      });
+      setBadgeTarget(null);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "The badge visibility could not be saved.";
+      setBadgeError(message);
+      toast({ tone: "error", title: "Could not update badge visibility", description: message });
+    } finally {
+      setIsTogglingBadge(false);
+    }
+  }
 
   function openDecision(doctor: DoctorDetail, nextDecision: Decision) {
     setTarget(doctor);
@@ -249,8 +299,37 @@ export function AdminVerifications() {
                           Reject
                         </Button>
                       ) : null}
+                      {doctor.verificationStatus === "VERIFIED" ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => openBadgeToggle(doctor)}
+                          aria-label={
+                            doctor.badgeVisible === false
+                              ? `Show verification badge for ${doctor.name}`
+                              : `Hide verification badge for ${doctor.name}`
+                          }
+                        >
+                          {doctor.badgeVisible === false ? (
+                            <Eye className="size-4" aria-hidden="true" />
+                          ) : (
+                            <EyeOff className="size-4" aria-hidden="true" />
+                          )}
+                          {doctor.badgeVisible === false ? "Show badge" : "Hide badge"}
+                        </Button>
+                      ) : null}
                     </div>
                   </div>
+
+                  {doctor.verificationStatus === "VERIFIED" ? (
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      Verification badge:{" "}
+                      <span className="font-medium text-foreground">
+                        {doctor.badgeVisible === false ? "Hidden from public profile" : "Visible on public profile"}
+                      </span>
+                      {" · "}Verification status itself is managed with Approve / Reject only.
+                    </p>
+                  ) : null}
 
                   <dl className="mt-5 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
@@ -414,6 +493,37 @@ export function AdminVerifications() {
             maxLength={520}
           />
         </Field>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(badgeTarget)}
+        title={
+          badgeTarget?.badgeVisible === false
+            ? `Show the verification badge for ${badgeTarget?.name ?? "this practitioner"}?`
+            : `Hide the verification badge for ${badgeTarget?.name ?? "this practitioner"}?`
+        }
+        description={
+          badgeTarget?.badgeVisible === false
+            ? "The verified badge will appear again on the public profile, specialist cards and search results. The practitioner is already verified."
+            : "The verified badge will be hidden from the public profile, specialist cards and search results. The practitioner remains verified, active and bookable — only the badge visibility changes."
+        }
+        confirmLabel={badgeTarget?.badgeVisible === false ? "Show badge" : "Hide badge"}
+        cancelLabel="Go back"
+        tone="primary"
+        isConfirming={isTogglingBadge}
+        onConfirm={() => void confirmBadgeToggle()}
+        onClose={closeBadgeDialog}
+      >
+        {badgeError ? (
+          <p role="alert" className="text-sm text-danger-700 dark:text-danger-300">
+            {badgeError}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            This action is recorded in the audit log as a badge visibility change and does not alter
+            the practitioner&apos;s verification status.
+          </p>
+        )}
       </ConfirmDialog>
     </DashboardShell>
   );
