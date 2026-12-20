@@ -22,22 +22,26 @@ full-stack development runs against the sibling API at `http://localhost:5001`.
 
 ---
 
-## Test credentials
+## Demo access
 
-All three accounts are provisioned in the **production** database and verified on the live site
-and API. Passwords follow the policy (minimum 6 characters, with at least one uppercase and one
-lowercase letter) and are stored only as password hashes by the API.
+This repository does not publish working account emails or passwords. Evaluator credentials for
+the deployed environment are shared privately through the assignment submission channel.
 
-| Role | Email | Password | What to explore |
-| --- | --- | --- | --- |
-| **Admin** | `admin@caresync.com` | `Admin@1234` | Verification queues + badge visibility toggle, users, departments, appointments, analytics, transactions, support inbox, audit log |
-| **Doctor / Operator** | `doctor@caresync.com` | `Doctor@1234` | Verified non-demo practitioner (Dr River Rahman, Cardiology, ৳1,200): professional profile, availability, schedule queue, clinical notes with attachments, prescriptions, analytics |
-| **Patient** | `rina.92085@example.com` | `Password123` | Appointments, real Stripe test-mode checkout (BDT 1,200.00), payment history + PDF invoice, records/attachments, saved specialists, AI Health Assistant, reviews, profile settings |
+Locally, create your own patient or doctor account from the Register page; an administrator is
+provisioned by the API from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in its untracked `.env`. Passwords
+must be at least 6 characters with at least one uppercase and one lowercase letter and are stored
+only as password hashes by the API.
 
-> Demo credentials for evaluation only — rotate or remove them before real use. Google sign-in,
-> avatar uploads and the AI Health Assistant are enabled on the production API
-> (`GOOGLE_CLIENT_ID`/`SECRET`, `IMGBB_API_KEY`, `GEMINI_API_KEY` configured server-side); locally
-> they require those values in the API's `.env`.
+| Role | What to explore |
+| --- | --- |
+| **Admin** | Verification queues + badge visibility toggle, users, departments, appointments, analytics, transactions, support inbox, audit log |
+| **Doctor / Operator** | Verified non-demo practitioner (Dr River Rahman, Cardiology, ৳1,200): professional profile, availability, schedule queue, clinical notes with attachments, prescriptions, analytics |
+| **Patient** | Appointments, real Stripe test-mode checkout (BDT 1,200.00), payment history + PDF invoice, records/attachments, saved specialists, AI Health Assistant, reviews, profile settings |
+
+> Rotate any deployed demo credentials before real clinical use and never commit production
+> credentials to this repository. Google sign-in, avatar uploads and the AI Health Assistant are
+> enabled on the production API when their server-side keys are configured; locally they require
+> those values in the API's `.env`.
 
 ---
 
