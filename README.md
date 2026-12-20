@@ -10,47 +10,77 @@ the CareSync API — there are no mock doctors, fabricated reviews or placeholde
 
 | Surface | URL |
 | --- | --- |
-| Frontend (Vercel project) | https://care-sync-theta.vercel.app |
+| Frontend (Vercel production) | https://care-sync-h.vercel.app (`https://care-sync-theta.vercel.app` redirects to the same deployment) |
+| Backend API (Vercel production) | https://care-sync-server-gcg4.vercel.app |
+| API health check | https://care-sync-server-gcg4.vercel.app/api/health |
 | Local frontend | http://localhost:3000 |
 | Local API | http://localhost:5001 |
-| Public API deployment | Pending — requires a hosted MongoDB Atlas database and production API environment variables |
 
-Local full-stack development is the verified configuration in this repository. When a public API is
-deployed, set `NEXT_PUBLIC_AUTH_URL` to that origin in the Vercel project and redeploy.
+The deployed frontend is built with `NEXT_PUBLIC_AUTH_URL=https://care-sync-server-gcg4.vercel.app`
+and the production API allows both frontend origins for credentialed CORS/auth requests. Local
+full-stack development runs against the sibling API at `http://localhost:5001`.
 
 ---
 
 ## Test credentials
 
-Demo accounts present in the development database. All use the password policy (minimum 6
-characters, at least one uppercase and one lowercase letter).
+All three accounts are provisioned in the **production** database and verified on the live site
+and API. Passwords follow the policy (minimum 6 characters, with at least one uppercase and one
+lowercase letter) and are stored only as password hashes by the API.
 
 | Role | Email | Password | What to explore |
 | --- | --- | --- | --- |
-| **Admin** | `admin@caresync.com` | `Admin@1234` | Verification queues, users, departments, appointments, analytics, support inbox, audit log |
-| **Doctor / Operator** | `dr.river.491730@example.com` | `Password123` | Professional profile, schedule, patient queue, clinical notes, prescriptions, analytics |
-| **Patient** | `rina.92085@example.com` | `Password123` | Appointments, booking, records, saved specialists, reviews, profile settings |
+| **Admin** | `admin@caresync.com` | `Admin@1234` | Verification queues + badge visibility toggle, users, departments, appointments, analytics, transactions, support inbox, audit log |
+| **Doctor / Operator** | `doctor@caresync.com` | `Doctor@1234` | Verified non-demo practitioner (Dr River Rahman, Cardiology, ৳1,200): professional profile, availability, schedule queue, clinical notes with attachments, prescriptions, analytics |
+| **Patient** | `rina.92085@example.com` | `Password123` | Appointments, real Stripe test-mode checkout (BDT 1,200.00), payment history + PDF invoice, records/attachments, saved specialists, AI Health Assistant, reviews, profile settings |
 
-> Demo credentials for evaluation only — rotate or remove them before real use. Google sign-in and
-> avatar uploads show honest "unavailable" messages unless the API has `GOOGLE_CLIENT_ID`/`SECRET`
-> and `IMGBB_API_KEY` configured.
+> Demo credentials for evaluation only — rotate or remove them before real use. Google sign-in,
+> avatar uploads and the AI Health Assistant are enabled on the production API
+> (`GOOGLE_CLIENT_ID`/`SECRET`, `IMGBB_API_KEY`, `GEMINI_API_KEY` configured server-side); locally
+> they require those values in the API's `.env`.
 
 ---
 
 ## Key features
 
-- **Public site** — homepage, specialist catalogue with composable filters (query, department,
+- **Public site** — homepage with an animated hero search, dynamic featured specialists and
+  department browsing, a **live trust metrics banner and patient testimonial slider** driven by
+  `GET /api/public/trust` (genuine approved reviews only, honest zero-data states), a 4-step
+  "How CareSync works" section; specialist catalogue with composable filters (query, department,
   location, fee range, mode, sort), specialist profiles with availability and reviews, verified
-  clinic directory and clinic profiles with affiliated practitioners, departments, about and contact
-  pages, all rendered from the live API.
+  clinic directory and clinic profiles with affiliated practitioners, departments, and an About
+  page covering mission, vision, clinical standards, Healthcare Advisory Team and Partner Medical
+  Centres (clearly labelled pending states — no invented advisers or partners), and a contact page.
+- **Dark / light theme** — header theme toggle with persisted preference (`localStorage`), system
+  `prefers-color-scheme` detection, a pre-paint init script (no flash) and accessible controls on
+  desktop and mobile.
+- **Role-aware account menu** — authenticated dropdown and mobile panel show shortcuts per verified
+  session role: patient (Dashboard, My Appointments, Saved Specialists, Profile Settings, Sign Out),
+  doctor/operator (Dashboard, Schedule Queue, Manage Availability, Profile Settings, Sign Out) and
+  admin (Dashboard, Manage Users, Manage Specialists, Appointments, Payments, Profile Settings,
+  Sign Out).
+- **Registration with optional profile image URL** — validated client- and server-side (absolute
+  `http(s)` image link only), shown in the account avatar and Profile Settings alongside ImgBB
+  uploads.
+- **Admin badge visibility toggle** — administrators can hide/show the public "Verified" badge on a
+  verified practitioner with confirmation, toast and audit logging; verification status and badge
+  visibility stay separate.
+- **AI specialist recommendations** — standard (non-emergency) assistant replies that identify a
+  department render verified, bookable specialist cards with fee, rating, real available slots and
+  profile/booking links.
 - **Authentication** — sign-in, patient/doctor/clinic registration, Google sign-in when enabled,
   role-aware post-login redirects, and a one-shot session confirmation before redirecting guests.
 - **Patient dashboard** — overview, upcoming/past/all appointments with status badges, cancellation
   with a reason (using an accessible confirmation dialog), booking, medical profile, symptom log,
-  consultation notes, prescriptions, saved specialists, payment history and printable receipts.
-- **Operator dashboard (doctor)** — practice overview, availability schedule (create/remove slots
-  with collision errors surfaced), patient queue with status transitions, consultation notes and
-  prescriptions, professional profile with credential links, and practice analytics.
+  consultation notes with secure attachment downloads, prescriptions, saved specialists, payment
+  history and printable receipts plus a **downloadable server-generated PDF invoice** (CareSync
+  branding, doctor registration number, booking reference, Stripe transaction id, fee, currency,
+  status and payment date).
+- **Operator dashboard (doctor)** — practice overview, availability schedule (create/edit/remove
+  slots with collision errors surfaced and an optional **clinic affiliation** selector limited to
+  authorised verified clinics), patient queue with status transitions, consultation notes with
+  optional encrypted-at-rest-in-MongoDB attachments and prescriptions, professional profile with
+  credential links, and practice analytics.
 - **Clinic workspace** — clinic profile editor (name, description, address, contact, hours,
   facilities) with verification status, reviewer notes, resubmission after rejection, and a
   restricted navigation that omits clinical tools.
@@ -60,9 +90,9 @@ characters, at least one uppercase and one lowercase letter).
   `/payment/cancel` and `/payment/fail` explain that no payment was confirmed and offer a retry.
   Patients see accurate payment badges on appointments, transaction history and printable receipts;
   admins get a transaction audit screen and real verified revenue in analytics.
-- **Admin dashboard** — practitioner and clinic verification queues, user search/role changes/
-  suspension, department management, appointment oversight, transaction audit, platform analytics,
-  support inbox and audit log.
+- **Admin dashboard** — practitioner and clinic verification queues with a separate verification
+  badge visibility toggle, user search/role changes/suspension, department management, appointment
+  oversight, transaction audit, platform analytics, support inbox and audit log.
 - **Profile settings** — account details, bio, phone and avatar upload with honest error reporting.
 - **AI Health Assistant** — a patient-only chat workspace at `/assistant` (also linked from the
   primary navigation and patient dashboard) backed by the CareSync API's Gemini integration.
@@ -91,7 +121,9 @@ characters, at least one uppercase and one lowercase letter).
 - **Better Auth** client for sessions
 - **Zod** shared validation
 - **Lucide** icons
-- **Stripe-hosted Checkout** (redirect flow — Stripe SDK and secrets live only in the Express API)
+- **Stripe-hosted Checkout in BDT** (redirect flow — Stripe SDK and secrets live only in the
+  Express API; consultation fees are charged in BDT at 1:1, e.g. ৳1,200 → `120000` bdt minor units,
+  with Adaptive Pricing disabled)
 - **Google Gemini via the Express API** (`@google/genai` Interactions API — the SDK and
   `GEMINI_API_KEY` live only in the backend; this frontend calls `/api/assistant/*` with the
   Better Auth session)
