@@ -24,24 +24,23 @@ full-stack development runs against the sibling API at `http://localhost:5001`.
 
 ## Demo access
 
-This repository does not publish working account emails or passwords. Evaluator credentials for
-the deployed environment are shared privately through the assignment submission channel.
+The deployed environment includes dedicated **synthetic demo accounts** for each role so evaluators
+can sign in and test every workflow. These are demo credentials only; passwords are stored only as
+Better Auth hashes by the API and are never reused for real accounts.
+
+| Role | Email | Password | What to explore |
+| --- | --- | --- | --- |
+| **Admin** | `admin@caresync.com` | `Admin@1234` | Verification queues + badge visibility toggle, users, departments, appointments, analytics, transactions, support inbox, audit log |
+| **Doctor / Operator** | `doctor@caresync.com` | `Doctor@1234` | Verified non-demo practitioner (Dr River Rahman, Cardiology, ৳1,200): professional profile, availability, schedule queue, explicit attendance check-in, patient medical history, clinical notes with attachments, prescriptions, analytics |
+| **Patient** | `rina.92085@example.com` | `Password123` | Appointments, real Stripe test-mode checkout (BDT 1,200.00), payment history + PDF invoice, records/attachments, medical profile + symptom log, saved specialists, AI Health Assistant, reviews, profile settings |
 
 Locally, create your own patient or doctor account from the Register page; an administrator is
 provisioned by the API from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in its untracked `.env`. Passwords
-must be at least 6 characters with at least one uppercase and one lowercase letter and are stored
-only as password hashes by the API.
+must be at least 6 characters with at least one uppercase and one lowercase letter.
 
-| Role | What to explore |
-| --- | --- |
-| **Admin** | Verification queues + badge visibility toggle, users, departments, appointments, analytics, transactions, support inbox, audit log |
-| **Doctor / Operator** | Verified non-demo practitioner (Dr River Rahman, Cardiology, ৳1,200): professional profile, availability, schedule queue, clinical notes with attachments, prescriptions, analytics |
-| **Patient** | Appointments, real Stripe test-mode checkout (BDT 1,200.00), payment history + PDF invoice, records/attachments, saved specialists, AI Health Assistant, reviews, profile settings |
-
-> Rotate any deployed demo credentials before real clinical use and never commit production
-> credentials to this repository. Google sign-in, avatar uploads and the AI Health Assistant are
-> enabled on the production API when their server-side keys are configured; locally they require
-> those values in the API's `.env`.
+> Rotate or replace these demo credentials before real clinical use. Google sign-in, avatar
+> uploads and the AI Health Assistant are enabled on the production API when their server-side keys
+> are configured; locally they require those values in the API's `.env`.
 
 ---
 
@@ -82,9 +81,11 @@ only as password hashes by the API.
   status and payment date).
 - **Operator dashboard (doctor)** — practice overview, availability schedule (create/edit/remove
   slots with collision errors surfaced and an optional **clinic affiliation** selector limited to
-  authorised verified clinics), patient queue with status transitions, consultation notes with
-  optional encrypted-at-rest-in-MongoDB attachments and prescriptions, professional profile with
-  credential links, and practice analytics.
+  authorised verified clinics), patient queue with status transitions, an explicit idempotent
+  **Mark attendance** check-in with recorded timestamp, a **Patient medical history** panel
+  (shared profile and symptom log, with loading, empty, error and access-denied states) served by
+  a doctor-scoped API, consultation notes with optional encrypted-at-rest-in-MongoDB attachments
+  and prescriptions, professional profile with credential links, and practice analytics.
 - **Clinic workspace** — clinic profile editor (name, description, address, contact, hours,
   facilities) with verification status, reviewer notes, resubmission after rejection, and a
   restricted navigation that omits clinical tools.
