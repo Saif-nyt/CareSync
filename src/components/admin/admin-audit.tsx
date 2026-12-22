@@ -29,6 +29,8 @@ const ACTION_META: Record<string, { label: string; tone: Tone }> = {
   REVIEW_HIDDEN: { label: "Review hidden", tone: "warning" },
   REVIEW_RESTORED: { label: "Review restored", tone: "success" },
   APPOINTMENT_OVERRIDDEN: { label: "Appointment overridden", tone: "warning" },
+  APPOINTMENT_ATTENDANCE_MARKED: { label: "Attendance marked", tone: "success" },
+  PATIENT_HISTORY_VIEWED: { label: "Patient history viewed", tone: "info" },
   CLINIC_VERIFIED: { label: "Clinic verified", tone: "success" },
   CLINIC_REJECTED: { label: "Clinic rejected", tone: "danger" },
 };

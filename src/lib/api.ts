@@ -292,6 +292,8 @@ export interface Appointment {
   paymentId?: string | null;
   paymentReference?: string | null;
   paidAt?: string | null;
+  attendanceMarkedAt?: string | null;
+  completedAt?: string | null;
   createdAt: string;
 }
 
@@ -459,6 +461,18 @@ export interface SymptomLog {
   severity: "MILD" | "MODERATE" | "SEVERE";
   notes?: string | null;
   recordedAt: string;
+}
+
+/** Doctor-scoped, privacy-limited medical profile and symptom history. */
+export interface DoctorPatientHistory {
+  profile: {
+    bloodGroup?: string | null;
+    allergies: string[];
+    conditions: string[];
+    medications: string[];
+    updatedAt: string;
+  } | null;
+  symptoms: SymptomLog[];
 }
 
 export interface Review {

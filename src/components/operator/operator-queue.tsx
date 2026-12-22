@@ -6,7 +6,9 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
+  FileHeart,
   Play,
+  UserCheck,
   UserX,
   XCircle,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ErrorPanel, LoadingPanel } from "@/components/dashboard/panel-states";
 import { AppointmentClinicalPanel } from "@/components/operator/clinical-panel";
 import { ClinicAccountPanel } from "@/components/operator/clinic-account-panel";
+import { PatientHistoryPanel } from "@/components/operator/patient-history-panel";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -27,6 +30,7 @@ import { APPOINTMENT_STATUS } from "@/lib/appointment-status";
 import {
   cancelAppointment,
   listAppointments,
+  markAppointmentAttendance,
   updateAppointmentStatus,
 } from "@/lib/endpoints";
 import { formatDateTime, formatFee } from "@/lib/format";
@@ -69,6 +73,7 @@ function DoctorQueue() {
   const [status, setStatus] = useState<"" | AppointmentStatus>("");
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [historyId, setHistoryId] = useState<string | null>(null);
 
   const [busy, setBusy] = useState<string | null>(null);
   const [dialogAction, setDialogAction] = useState<DialogAction | null>(null);
@@ -86,6 +91,37 @@ function DoctorQueue() {
     setStatus(next);
     setPage(1);
     setExpandedId(null);
+    setHistoryId(null);
+  }
+
+  async function markAttendance(appointment: Appointment) {
+    setBusy(`${appointment._id}:ATTENDANCE`);
+    try {
+      const updated = await markAppointmentAttendance(appointment._id);
+      setData((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((item) => (item._id === updated._id ? updated : item)),
+            }
+          : current,
+      );
+      toast({
+        tone: "success",
+        title: "Attendance marked",
+        description: `${appointment.patientName} is checked in for the ${formatDateTime(
+          appointment.scheduledAt,
+        )} appointment.`,
+      });
+    } catch (cause) {
+      toast({
+        tone: "error",
+        title: "Could not mark attendance",
+        description: describeError(cause),
+      });
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function transition(appointment: Appointment, nextStatus: string) {
@@ -200,8 +236,13 @@ function DoctorQueue() {
           <ul className="mt-6 flex flex-col gap-4">
             {data.items.map((appointment) => {
               const isExpanded = expandedId === appointment._id;
+              const isHistoryOpen = historyId === appointment._id;
               const canOpenClinical =
                 appointment.status === "IN_PROGRESS" || appointment.status === "COMPLETED";
+              const canViewHistory =
+                appointment.status === "CONFIRMED" ||
+                appointment.status === "IN_PROGRESS" ||
+                appointment.status === "COMPLETED";
               const isBusy = busy?.startsWith(`${appointment._id}:`);
 
               return (
@@ -239,6 +280,16 @@ function DoctorQueue() {
                             {appointment.reason}
                           </p>
                         ) : null}
+                        {appointment.attendanceMarkedAt ? (
+                          <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-success-700 dark:text-success-300">
+                            <UserCheck className="size-3.5" aria-hidden="true" />
+                            Attendance marked {formatDateTime(appointment.attendanceMarkedAt)}
+                          </p>
+                        ) : appointment.status === "CONFIRMED" ? (
+                          <p className="mt-2 text-xs font-medium text-muted-foreground">
+                            Attendance not marked yet
+                          </p>
+                        ) : null}
                         {appointment.status === "CANCELLED" && appointment.cancellationReason ? (
                           <p className="mt-2 text-sm text-danger-700 dark:text-danger-300">
                             Cancelled: {appointment.cancellationReason}
@@ -272,6 +323,19 @@ function DoctorQueue() {
 
                         {appointment.status === "CONFIRMED" ? (
                           <>
+                            {!appointment.attendanceMarkedAt ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => void markAttendance(appointment)}
+                                disabled={isBusy}
+                              >
+                                <UserCheck className="size-4" aria-hidden="true" />
+                                {busy === `${appointment._id}:ATTENDANCE`
+                                  ? "Marking…"
+                                  : "Mark attendance"}
+                              </Button>
+                            ) : null}
                             <Button
                               size="sm"
                               onClick={() => void transition(appointment, "IN_PROGRESS")}
@@ -313,6 +377,27 @@ function DoctorQueue() {
                           </Button>
                         ) : null}
 
+                        {canViewHistory ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              setHistoryId((current) =>
+                                current === appointment._id ? null : appointment._id,
+                              )
+                            }
+                            aria-expanded={isHistoryOpen}
+                          >
+                            <FileHeart className="size-4" aria-hidden="true" />
+                            Medical history
+                            {isHistoryOpen ? (
+                              <ChevronUp className="size-4" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="size-4" aria-hidden="true" />
+                            )}
+                          </Button>
+                        ) : null}
+
                         {canOpenClinical ? (
                           <Button
                             variant="outline"
@@ -334,6 +419,10 @@ function DoctorQueue() {
                         ) : null}
                       </div>
                     </div>
+
+                    {isHistoryOpen && canViewHistory ? (
+                      <PatientHistoryPanel patientId={appointment.patientId} />
+                    ) : null}
 
                     {isExpanded && canOpenClinical ? (
                       <AppointmentClinicalPanel appointmentId={appointment._id} />

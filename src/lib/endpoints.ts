@@ -22,6 +22,7 @@ import {
   type ContactTicket,
   type Department,
   type DoctorDetail,
+  type DoctorPatientHistory,
   type DoctorSummary,
   type OperatorAnalytics,
   type Paginated,
@@ -124,6 +125,12 @@ export const updateAppointmentStatus = (id: string, status: string, reason?: str
     body: { status, reason },
   });
 
+/** Explicit, idempotent practitioner check-in for the treating doctor only. */
+export const markAppointmentAttendance = (id: string) =>
+  apiRequest<Appointment>(`/api/appointments/${encodeURIComponent(id)}/attendance`, {
+    method: "POST",
+  });
+
 /* ------------------------------------------------------------------ payments */
 
 /** Starts (or resumes) a Stripe-hosted Checkout Session for an appointment. */
@@ -179,6 +186,12 @@ export const getMyRecords = () =>
 export const getAppointmentRecords = (appointmentId: string) =>
   apiRequest<{ records: ClinicalRecord[]; prescriptions: Prescription[] }>(
     `/api/records/appointment/${appointmentId}`,
+  );
+
+/** Treating-doctor-only patient medical history, checked server-side against appointments. */
+export const getPatientMedicalHistory = (patientId: string) =>
+  apiRequest<DoctorPatientHistory>(
+    `/api/records/doctor/patient/${encodeURIComponent(patientId)}/history`,
   );
 
 export interface NewAttachmentInput {
