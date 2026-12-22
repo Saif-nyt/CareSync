@@ -52,8 +52,13 @@ must be at least 6 characters with at least one uppercase and one lowercase lett
   "How CareSync works" section; specialist catalogue with composable filters (query, department,
   location, fee range, mode, sort), specialist profiles with availability and reviews, verified
   clinic directory and clinic profiles with affiliated practitioners, departments, and an About
-  page covering mission, vision, clinical standards, Healthcare Advisory Team and Partner Medical
-  Centres (clearly labelled pending states — no invented advisers or partners), and a contact page.
+  page covering vision and mission, a **Clinical Advisory & Governance** framework (five planned
+  oversight areas, with advisory appointments explicitly marked pending — no invented advisers),
+  a **Medical Centres & Healthcare Network** directory driven by the live public clinic API with
+  loading, empty, error and retry states (labels distinguish verified clinics, listed centres and
+  pending partnerships — no invented partners), eight core clinical standards with an honest
+  certification disclaimer, a "How CareSync works" recap and a closing specialist CTA, plus a
+  contact page.
 - **Dark / light theme** — header theme toggle with persisted preference (`localStorage`), system
   `prefers-color-scheme` detection, a pre-paint init script (no flash) and accessible controls on
   desktop and mobile.
